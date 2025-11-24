@@ -7,15 +7,18 @@ rng(1)
 %%  Adjustable parameters
 num_M = 2; % Number of modalities
 num_basis = [3, 3]; % Number of basis functions for each modal
-num_samples = 10000; % Number of samples
+num_samples = 100; % Number of samples
 num_nodes = 10; % Number of variables (or genes)
 edge_density = 0.5; % The sparsity of the network, i.e., number of edges/num_nodes^2
 obj_num_basis = 3; % Number of common space basis functions
 noise = 0; % Noise coefficient $\xi$
+basis_type = "fourier"; % Type of basis functions: fourier or 
 disp(noise)
 %% Generating a simulation network
 num_dim = prod(num_basis);
+i = 0;
 while 1
+    rng(i+1)
     S = full(sprand(num_nodes, num_nodes, edge_density));
     S = S .* (ones(num_nodes) - eye(num_nodes));
     if sum(sum(S) == 0) == 0 && sum(sum(S, 2) == 0) == 0
@@ -29,10 +32,12 @@ S = double(logical(S));
 B_ij = cell(num_nodes);
 for i = 1:length(row_idx)
     if row_idx(i) ~= col_idx(i)
+        rng(i)
         B_ij{row_idx(i), col_idx(i)} = randn(obj_num_basis, num_dim);
     end  
 end
 % Initialization B
+rng(1)
 tt = randn(num_dim, obj_num_basis);
 B = orth(tt)';
 D = Diff_Mat(obj_num_basis);
@@ -42,6 +47,7 @@ D = Diff_Mat(obj_num_basis);
 myfun = @(X) fun(X, B, B_ij, D, num_M, num_basis, num_nodes, obj_num_basis);
 options = optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt', 'Display', 'none');
 parfor i = 1:num_samples
+    rng(i)
     X = randn(sum(num_basis) * num_nodes, 1);
     [X_solution(:, i), fval] = fsolve(myfun, X, options);
     fprintf('Generate sample %d; the value of the objective function %f \n', i, norm(fval,'fro'));
@@ -63,7 +69,8 @@ for k = 1:num_samples
         X_s(1:num_basis(i), :) = [];
     end
     X_p = outpro2;
-    X(k, :) = X_p(:)';
+    % The first dimension represents the sample index
+    X(k, :) = X_p(:)'; 
 end
 
 %% Creating a basis
@@ -71,13 +78,13 @@ times = linspace(0, 1, 50);
 num_times = length(times);
 basis = cell(num_M, 1);
 for i = 1:num_M
-    basis{i} = create_fourier_basis([0,1], num_basis(i));
+    if basis_type == "fourier"
+        basis{i} = create_fourier_basis([0,1], num_basis(i));
+    end
 end
 len = sum(num_basis);
 X_s = reshape(X_solution, [len, num_nodes, num_samples]);
-
 data_nodes = cell(1,num_nodes);
-
 % Stores time series data, four dimensions (sample, node, moment, modal)
 time_series_data = zeros(num_samples, num_nodes, num_times, num_M);
 
@@ -92,10 +99,10 @@ end
 %% Save the generated data
 str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
 save(sprintf("simulation_data/synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s.mat",...
-    num_nodes, num_samples, edge_density,num2str(noise),str), "X_solution", "B", "B_object", "time_series_data", "S", "D", "X", "times", "-v7.3")
+    num_nodes, num_samples, edge_density,num2str(noise),str), "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times")
 
 
-%%
+%% objective funtion
 function f = fun(X, B_object, B, D, num_M, num_basis, num_nodes, n)
 len = sum(num_basis);
 X_s = reshape(X, [len, num_nodes]);
