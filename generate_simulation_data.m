@@ -1,0 +1,134 @@
+%%
+% This script is used to generate simulation data.
+%%
+clear
+addpath('fdaM/')
+rng(1)
+%%  Adjustable parameters
+num_M = 2; % Number of modalities
+num_basis = [3, 3]; % Number of basis functions for each modal
+num_samples = 10000; % Number of samples
+num_nodes = 10; % Number of variables (or genes)
+edge_density = 0.5; % The sparsity of the network, i.e., number of edges/num_nodes^2
+obj_num_basis = 3; % Number of common space basis functions
+noise = 0; % Noise coefficient $\xi$
+disp(noise)
+%% Generating a simulation network
+num_dim = prod(num_basis);
+while 1
+    S = full(sprand(num_nodes, num_nodes, edge_density));
+    S = S .* (ones(num_nodes) - eye(num_nodes));
+    if sum(sum(S) == 0) == 0 && sum(sum(S, 2) == 0) == 0
+        % Prevent any row from being all zeros
+        break
+    end
+end 
+S = double(logical(S));
+% Initialization B_ij
+[row_idx, col_idx] = find(S);
+B_ij = cell(num_nodes);
+for i = 1:length(row_idx)
+    if row_idx(i) ~= col_idx(i)
+        B_ij{row_idx(i), col_idx(i)} = randn(obj_num_basis, num_dim);
+    end  
+end
+% Initialization B
+tt = randn(num_dim, obj_num_basis);
+B = orth(tt)';
+D = Diff_Mat(obj_num_basis);
+
+%% Generate maltimodal data according to simulation networks
+% 'Display','iter',
+myfun = @(X) fun(X, B, B_ij, D, num_M, num_basis, num_nodes, obj_num_basis);
+options = optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt', 'Display', 'none');
+parfor i = 1:num_samples
+    X = randn(sum(num_basis) * num_nodes, 1);
+    [X_solution(:, i), fval] = fsolve(myfun, X, options);
+    fprintf('Generate sample %d; the value of the objective function %f \n', i, norm(fval,'fro'));
+end
+
+%%
+X = zeros(num_samples, num_dim * num_nodes);
+fidx = @(i) (i-1)*num_dim+1:i*num_dim;
+len = sum(num_basis);
+for k = 1:num_samples
+    X_s = reshape(X_solution(:, k), [len, num_nodes]);
+    outpro1 = ones(1,num_nodes);
+    for i = 1:num_M
+        outpro2 = zeros(prod(num_basis(1:i)), num_nodes);
+        for j = 1:num_nodes
+            outpro2(:, j) = kron(outpro1(:, j ), X_s(1:num_basis(i), j));
+        end
+        outpro1 = outpro2;
+        X_s(1:num_basis(i), :) = [];
+    end
+    X_p = outpro2;
+    X(k, :) = X_p(:)';
+end
+
+%% Creating a basis
+times = linspace(0, 1, 50);
+num_times = length(times);
+basis = cell(num_M, 1);
+for i = 1:num_M
+    basis{i} = create_fourier_basis([0,1], num_basis(i));
+end
+len = sum(num_basis);
+X_s = reshape(X_solution, [len, num_nodes, num_samples]);
+
+data_nodes = cell(1,num_nodes);
+
+% Stores time series data, four dimensions (sample, node, moment, modal)
+time_series_data = zeros(num_samples, num_nodes, num_times, num_M);
+
+for i = 1:num_nodes
+    corr_node = squeeze(X_s(:,i,:)); 
+    for j = 1:num_M
+        fun_data = fd(corr_node(1:num_basis(j), :), basis{j}); 
+        time_series_data(:, i, :, j) = eval_fd(times, fun_data)' + noise * randn(num_samples, num_times);
+        corr_node(1:num_basis(j), :) = []; 
+    end
+end
+%% Save the generated data
+str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
+save(sprintf("simulation_data/synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s.mat",...
+    num_nodes, num_samples, edge_density,num2str(noise),str), "X_solution", "B", "B_object", "time_series_data", "S", "D", "X", "times", "-v7.3")
+
+
+%%
+function f = fun(X, B_object, B, D, num_M, num_basis, num_nodes, n)
+len = sum(num_basis);
+X_s = reshape(X, [len, num_nodes]);
+outpro1 = ones(1,num_nodes);
+for i = 1:num_M
+    outpro2 = zeros(prod(num_basis(1:i)), num_nodes);
+    for j = 1:num_nodes
+        outpro2(:, j) = kron(outpro1(:, j ), X_s(1:num_basis(i), j));
+    end
+    outpro1 = outpro2;
+    X_s(1:num_basis(i), :) = [];
+end
+X_p = outpro2;
+sumD = zeros(n, num_nodes);
+D_B_o = zeros(n, num_nodes);
+for i = 1:num_nodes
+    for j = 1:num_nodes
+        if ~isempty(B{i,j}) && j ~= i
+            sumD(:,i) = sumD(:,i) + B{i, j} * X_p(:, j);
+        end
+    end
+    D_B_o(:,i) = D * B_object * X_p(:, i);
+end
+f = D_B_o - sumD;
+end
+
+
+%% 
+function DM = Diff_Mat(num_basis)
+DM = zeros(num_basis);
+submat = [0, -1; 1, 0];
+for i = 1:(num_basis - 1)/2
+    DM(2*i : 2*i+1, 2*i : 2*i+1) = i * submat;
+end
+end
+
