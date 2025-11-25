@@ -10,9 +10,9 @@ num_basis = [3, 3]; % Number of basis functions for each modal
 num_samples = 100; % Number of samples
 num_nodes = 10; % Number of variables (or genes)
 edge_density = 0.5; % The sparsity of the network, i.e., number of edges/num_nodes^2
-obj_num_basis = 3; % Number of common space basis functions
+obj_num_basis = 2; % Number of common space basis functions
 noise = 0; % Noise coefficient $\xi$
-basis_type = "fourier"; % Type of basis functions: fourier or 
+basis_type = "legendre"; % Type of basis functions: fourier or 
 disp(noise)
 %% Generating a simulation network
 num_dim = prod(num_basis);
@@ -40,7 +40,7 @@ end
 rng(1)
 tt = randn(num_dim, obj_num_basis);
 B = orth(tt)';
-D = Diff_Mat(obj_num_basis);
+D = Diff_Mat(obj_num_basis, basis_type);
 
 %% Generate maltimodal data according to simulation networks
 % 'Display','iter',
@@ -48,7 +48,7 @@ myfun = @(X) fun(X, B, B_ij, D, num_M, num_basis, num_nodes, obj_num_basis);
 options = optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt', 'Display', 'none');
 parfor i = 1:num_samples
     rng(i)
-    X = randn(sum(num_basis) * num_nodes, 1);
+    X = rand(sum(num_basis) * num_nodes, 1)*100-50;
     [X_solution(:, i), fval] = fsolve(myfun, X, options);
     fprintf('Generate sample %d; the value of the objective function %f \n', i, norm(fval,'fro'));
 end
@@ -80,6 +80,8 @@ basis = cell(num_M, 1);
 for i = 1:num_M
     if basis_type == "fourier"
         basis{i} = create_fourier_basis([0,1], num_basis(i));
+    elseif basis_type == "legendre" 
+        basis{i} = create_legendre_basis([0,1], num_basis(i));
     end
 end
 len = sum(num_basis);
@@ -98,8 +100,9 @@ for i = 1:num_nodes
 end
 %% Save the generated data
 str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
-save(sprintf("simulation_data/synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s.mat",...
-    num_nodes, num_samples, edge_density,num2str(noise),str), "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times")
+save(sprintf("simulation_data/synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat",...
+    num_nodes, num_samples, edge_density,num2str(noise),str, basis_type), ...
+    "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
 
 
 %% objective funtion
@@ -130,12 +133,61 @@ f = D_B_o - sumD;
 end
 
 
-%% 
-function DM = Diff_Mat(num_basis)
-DM = zeros(num_basis);
-submat = [0, -1; 1, 0];
-for i = 1:(num_basis - 1)/2
-    DM(2*i : 2*i+1, 2*i : 2*i+1) = i * submat;
+%%  
+function DM = Diff_Mat(num_basis, basis_type)
+% Derive the matrix representation of the differential operator according to the type of basis functions
+% num_basis: number of basis functions
+% basis_type: type of basis functions
+if basis_type == "fourier"
+    if mod(num_basis, 2)~=2
+        error("When using a Fourier-type basis, the number of basis functions must be odd.")
+    end
+    sigma = zeros(num_basis, 1);
+    for k = 2:num_basis
+        if mod(k, 2) == 0
+            sigma(k) = (k/2)^2;
+        else
+            sigma(k) = ((k-1)/2)^2;
+        end
+    end
+    L = diag(sqrt(1+sigma));
+    submat = [0, pi; -pi, 0];
+    D_bar = zeros(num_basis);
+    for i = 1:(num_basis - 1)/2
+        D_bar(2*i : 2*i+1, 2*i : 2*i+1) = i * submat;
+    end
+    DM = D_bar/L;
+elseif basis_type == "legendre"
+    k = 0:num_basis-1;
+    G0 = sqrt((2*k+1)'*(2*k+1))/2;
+    G1 = diag(2./(2*k+1));
+    G2 = zeros(num_basis);
+    for i = 1:num_basis
+        ki = i-1;
+        for j = 1:num_basis
+            kj = j-1;
+            if mod(ki+kj, 2) == 0
+                G2(i,j) = min([ki,kj]) * (min([ki,kj])+1);
+            else
+                G2(i,j) = 0;
+            end
+        end
+    end
+    G = G0 .* (G1 + G2);
+    L = chol(G);
+    D_bar = zeros(num_basis);
+    for i = 1:num_basis
+        ki = i-1;
+        for j = 1:num_basis
+            kj = j-1;
+            if kj <= ki-1 && mod(kj,2)==mod(ki-1,2)
+                D_bar(i,j) = sqrt((2*ki+1)*(2*kj+1));
+            else
+                D_bar(i,j) = 0;
+            end
+        end
+    end
+    DM = D_bar/L;
 end
 end
 
