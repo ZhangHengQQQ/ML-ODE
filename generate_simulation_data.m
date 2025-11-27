@@ -38,7 +38,8 @@ if num_M ~= length(num_basis)
     error('The length of num_basis should be equal to num_M');
 end
 %%
-addpath('fdaM/')
+% addpath('function/fdaM/')
+addpath('function/')
 %% Generating a simulation network
 str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
 num_dim = prod(num_basis);
@@ -124,15 +125,7 @@ end
 num_times = length(times);
 basis = cell(num_M, 1);
 for i = 1:num_M
-    if strcmp(basis_type, 'fourier')
-        basis{i} = create_fourier_basis([0,1], num_basis(i));
-    elseif strcmp(basis_type, 'legendre')
-        leg_basis = zeros(num_times, num_basis(i));
-        for j = 1:num_basis(i)
-            leg_basis(:,j) = sqrt((2*(j-1)+1)/2)*legendreP(j-1, times);
-        end
-        basis{i} = leg_basis;
-    end
+    basis{i} = create_basis(num_basis(i), basis_type, times);
 end
 len = sum(num_basis);
 X_s = reshape(X_solution, [len, num_nodes, num_samples]);

@@ -2,7 +2,7 @@
 % This script is used to explore the effect of sample size on model performance
 %%
 clear
-addpath('fdaM')
+addpath('function/')
 %% Set the necessary parameters
 samples_set = 100:100:2000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
@@ -11,7 +11,7 @@ num_basis = [3, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
 obj_num_basis = 3; % Number of common space basis functions
-basis_type = "fourier";
+basis_type = "legendre"; % fourier or legendre
 
 
 %%
@@ -26,7 +26,7 @@ for node_idx = 1:length(num_nodes_set)
     for ci = 1:5
         [accuracy(sam_idx, :, ci), precision(sam_idx, :, ci), recall(sam_idx, :, ci), f1_score(sam_idx, :, ci), ...
             TPR(sam_idx, :, ci), FPR(sam_idx, :, ci), auc_val(sam_idx, :, ci)]...
-            = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, samples_set, ci);
+            = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, ci);
     end
     disp('--------------------------------------------------')
     
@@ -38,6 +38,7 @@ end
 %%
 function [accuracy, precision, recall, f1_score, TPR, FPR, auc]...
     = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, ci)
+    addpath('function/')
 num_nodes = size(time_series_data, 2);
 num_omics = size(time_series_data, 4);
 num_samples = size(time_series_data, 1);
@@ -46,30 +47,27 @@ num_dim = prod(num_basis);
 % Creating a basis
 basis = cell(1,num_omics);
 for i = 1:num_omics
-    if strcmp(basis_type, 'legendre')
-        basis{i} = create_legendre_basis([0,1], num_basis(i));
-    elseif strcmp(basis_type, 'fourier')
-        basis{i} = create_fourier_basis([0,1], num_basis(i));
-    end
+    basis{i} = create_basis(num_basis(i), basis_type, times);
 end
 
 % Calculate the representation of the data under this set of basis
-X = zeros(num_samples, num_dim * num_nodes);
-fidx = @(i) (i-1)*num_dim+1:i*num_dim;
-for node_idx = 1:num_nodes
-    data_node = squeeze(time_series_data(:, node_idx, :, :));
-    out_prod1 = ones(1, num_samples);
-    for omics_idx = 1:num_omics
-        out_prod2 = ones(prod(num_basis(1:omics_idx)), num_samples);
-        fun_data = data2fd(times', data_node(:, :, omics_idx)', basis{omics_idx});
-        coefficient = getcoef(fun_data);
-        for sample_idx = 1:num_samples
-            out_prod2(:, sample_idx) = kron(out_prod1(:, sample_idx), coefficient(:, sample_idx));
-        end
-        out_prod1 = out_prod2;
-    end
-    X(:, fidx(node_idx)) = out_prod1';
-end
+% X = zeros(num_samples, num_dim * num_nodes);
+% fidx = @(i) (i-1)*num_dim+1:i*num_dim;
+% for node_idx = 1:num_nodes
+%     data_node = squeeze(time_series_data(:, node_idx, :, :));
+%     out_prod1 = ones(1, num_samples);
+%     for omics_idx = 1:num_omics
+%         out_prod2 = ones(prod(num_basis(1:omics_idx)), num_samples);
+%         fun_data = data2fd(times', data_node(:, :, omics_idx)', basis{omics_idx});
+%         coefficient = getcoef(fun_data);
+%         for sample_idx = 1:num_samples
+%             out_prod2(:, sample_idx) = kron(out_prod1(:, sample_idx), coefficient(:, sample_idx));
+%         end
+%         out_prod1 = out_prod2;
+%     end
+%     X(:, fidx(node_idx)) = out_prod1';
+% end
+X = eval_representation(time_series_data, basis, basis_type, num_basis, times)
 %% label
 Label = double(logical(S));
 

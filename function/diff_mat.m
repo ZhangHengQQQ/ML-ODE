@@ -4,7 +4,7 @@ function DM = diff_mat(num_basis, basis_type)
 % Derive the matrix representation of the differential operator according to the type of basis functions
 % num_basis: number of basis functions
 % basis_type: type of basis functions
-if basis_type == "fourier"
+if strcmp(basis_type, 'fourier')
     sigma = zeros(num_basis, 1);
     for k = 2:num_basis
         if mod(k, 2) == 0
@@ -20,7 +20,7 @@ if basis_type == "fourier"
         D_bar(2*i : 2*i+1, 2*i : 2*i+1) = i * submat;
     end
     DM = D_bar/L;
-elseif basis_type == "legendre"
+elseif strcmp(basis_type, 'legendre')
     k = 0:num_basis-1;
     G0 = sqrt((2*k+1)'*(2*k+1))/2;
     G1 = diag(2./(2*k+1));
