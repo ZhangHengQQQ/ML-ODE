@@ -5,26 +5,31 @@ clear
 addpath('fdaM')
 %% Set the necessary parameters
 samples_set = 100:100:2000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
-noise = 0.3; % Noise coefficient $\xi$
+noise = 0.1; % Noise coefficient $\xi$
 num_samples = 20000; % Number of samples
-num_basis = [5, 7]; % Number of basis functions for each modal
+num_basis = [3, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
-obj_num_basis = 5; % Number of common space basis functions
+obj_num_basis = 3; % Number of common space basis functions
+basis_type = "fourier";
+
+
 %%
 for node_idx = 1:length(num_nodes_set)
     num_nodes = num_nodes_set(node_idx);
-    for sam_idx = 1:length(samples_set)
-        disp(sam_idx)
-        num_sam = samples_set(sam_idx);
-        for ci = 1:5
-            [accuracy(sam_idx, :, ci), precision(sam_idx, :, ci), recall(sam_idx, :, ci), f1_score(sam_idx, :, ci), ...
-                TPR(sam_idx, :, ci), FPR(sam_idx, :, ci), auc_val(sam_idx, :, ci)]...
-                = samples_for(num_sam, noise, num_samples, num_basis, num_nodes, edge_density, obj_num_basis);
-        end
+    %% load data
+    str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
+    load_path = sprintf("simulation_data/synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat",...
+        num_nodes, num_samples, edge_density,num2str(noise),str, basis_type);
+    load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
+    %% 
+    for ci = 1:5
+        [accuracy(sam_idx, :, ci), precision(sam_idx, :, ci), recall(sam_idx, :, ci), f1_score(sam_idx, :, ci), ...
+            TPR(sam_idx, :, ci), FPR(sam_idx, :, ci), auc_val(sam_idx, :, ci)]...
+            = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, samples_set, ci);
     end
     disp('--------------------------------------------------')
-    str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
+    
     file_name = sprintf('synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_all_samples_onelambda_duoci_10.26.mat',...
         num_nodes, num_samples, edge_density,num2str(noise),str);
     % Save the results to folder 'result'.
@@ -32,19 +37,20 @@ for node_idx = 1:length(num_nodes_set)
 end
 %%
 function [accuracy, precision, recall, f1_score, TPR, FPR, auc]...
-    = samples_for(num_sam, noise, num_samples, num_basis, num_nodes, edge_density, obj_num_basis)
-str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
-file_name = sprintf('synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s.mat',...
-    num_nodes, num_samples, edge_density,num2str(noise),str);
-load(['simulation_data/', file_name])
+    = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, ci)
+num_nodes = size(time_series_data, 2);
 num_omics = size(time_series_data, 4);
+num_samples = size(time_series_data, 1);
 num_dim = prod(num_basis);
-times = linspace(0, 1, 50);
 
 % Creating a basis
 basis = cell(1,num_omics);
 for i = 1:num_omics
-    basis{i} = create_fourier_basis([0,1], num_basis(i));
+    if strcmp(basis_type, 'legendre')
+        basis{i} = create_legendre_basis([0,1], num_basis(i));
+    elseif strcmp(basis_type, 'fourier')
+        basis{i} = create_fourier_basis([0,1], num_basis(i));
+    end
 end
 
 % Calculate the representation of the data under this set of basis
@@ -64,42 +70,48 @@ for node_idx = 1:num_nodes
     end
     X(:, fidx(node_idx)) = out_prod1';
 end
-X = X(1:num_sam, :);
-
 %% label
 Label = double(logical(S));
 
-%% Solving
-lambda = 0.1;
-RR = ones(num_nodes);
-for obj_idx = 1:num_nodes
-    [RR(obj_idx, :), ~, ~, B_solution]...
-        = generateN(X, lambda, obj_idx, obj_num_basis, num_nodes, num_dim, fidx, B_object);
+for sam_idx = 1:length(samples_set)
+    disp(sam_idx)
+    num_sam = samples_set(sam_idx);
+    %% Solving
+    lambda = 0.1;
+    RR = ones(num_nodes);
+    for obj_idx = 1:num_nodes
+        [RR(obj_idx, :), ~, ~, ~]...
+            = generateN(X(1:num_sam, :), lambda, obj_idx, obj_num_basis, num_nodes, num_dim, fidx, B, ci);
+    end
+    [accuracy, precision, recall, f1_score, TPR, FPR, auc] = perfromance(Label, RR);
 end
-[accuracy, precision, recall, f1_score, TPR, FPR, auc] = perfromance(Label, RR);
+
+
 
 end
 %%
-function [RNet, fval, B_obj, B] = generateN(X, lambda, obj_idx, obj_num_basis, num_nodes, num_dim, fidx, B_obj)
+function [RNet, fval, B_obj, B] = generateN(X, lambda, obj_idx, obj_num_basis, num_nodes, num_dim, fidx, B_obj, ci)
 % load generate_data\T.mat
 D = Diff_Mat(obj_num_basis);
+DM = diff_mat(obj_num_basis, basis_type)
 % D = T' * D * T;
-DD = D' * D;
+% DD = D' * D;
 %% Initialization
 % Initialization B
 B = zeros(obj_num_basis, num_dim * (num_nodes - 1));
 for i = 1:num_nodes-1
+    rng(i+ci)
     B(:,fidx(i)) = randn(obj_num_basis, num_dim);
 end
 % Initialization B_obj
-% [B_obj, ~] = qr(randn(obj_num_basis, num_dim)', 'econ');
+% [B_obj, ~] = qr(randn(obj_num_basis, num_M)', 'econ');
 % B_obj = B_obj';
 X_obj = X(:, fidx(obj_idx))';
 X(:, fidx(obj_idx)) = [];
-dim = size(X_obj, 1);
+% dim = size(X_obj, 1);
 XX = X_obj * X_obj';
-alpha = eigs(XX, 1);
-rXX = XX - alpha * eye(dim);
+% alpha = eigs(XX, 1);
+% rXX = XX - alpha * eye(dim);
 %
 maxiter = 1000000;
 fval = zeros(maxiter,1);
@@ -182,12 +194,12 @@ for i = 1:(num_basis - 1)/2
 end
 end
 
-function B_new = proxB(B_new, mu, num_nodes, obj_num_basis, num_dim, fidx)
+function B_new = proxB(B_new, mu, num_nodes, obj_num_basis, num_M, fidx)
 for i = 1:num_nodes
     if norm(B_new(:,fidx(i)), 'fro') > mu
         B_new(:,fidx(i)) = (1 - mu / norm(B_new(:,fidx(i)), 'fro')) * B_new(:, fidx(i));
     else
-        B_new(:,fidx(i)) = zeros(obj_num_basis, num_dim);
+        B_new(:,fidx(i)) = zeros(obj_num_basis, num_M);
     end
 end
 end

@@ -1,3 +1,4 @@
 .vscode
 *.asv
 *_t.m
+.mat
