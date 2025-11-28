@@ -64,7 +64,7 @@ num_dim = prod(num_basis);
 % end 
 S = zeros(num_nodes, num_nodes);
 for i = 1:num_nodes
-    rng(i+1)
+    rng(i+1, 'twister')
     T = full(sprand(1, num_nodes-1, edge_density));
     S(i, :) = [T(1:i-1), 0, T(i:end)];
 end
@@ -75,12 +75,12 @@ S = double(logical(S));
 B_ij = cell(num_nodes);
 for i = 1:length(row_idx)
     if row_idx(i) ~= col_idx(i)
-        rng(i)
+        rng(i, 'twister')
         B_ij{row_idx(i), col_idx(i)} = randn(obj_num_basis, num_dim);
     end
 end
 % Initialization B
-rng(1)
+rng(1, 'twister')
 tt = randn(num_dim, obj_num_basis);
 B = orth(tt)';
 D = diff_mat(obj_num_basis, basis_type);
@@ -90,8 +90,8 @@ D = diff_mat(obj_num_basis, basis_type);
 myfun = @(X) fun(X, B, B_ij, D, num_M, num_basis, num_nodes, obj_num_basis);
 options = optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt', 'Display', 'none');
 parfor i = 1:num_samples
-    rng(i)
-    X = rand(sum(num_basis) * num_nodes, 1)*100-50;
+    rng(i, 'twister')
+    X = rand(sum(num_basis) * num_nodes, 1)*2-1;
     [X_solution(:, i), fval] = fsolve(myfun, X, options);
     fprintf('Generate sample %d; the value of the objective function %f \n', i, norm(fval,'fro'));
 end
@@ -138,10 +138,10 @@ for i = 1:num_nodes
     for j = 1:num_M
         if strcmp(basis_type, 'fourier')
             fun_data = fd(corr_node(1:num_basis(j), :), basis{j}); 
-            rng(i*num_M + j)
+            rng(i*num_M + j, 'twister')
             time_series_data(:, i, :, j) = eval_fd(times, fun_data)' + noise * randn(num_samples, num_times);
         elseif strcmp(basis_type, 'legendre')
-            rng(i*num_M + j)
+            rng(i*num_M + j, 'twister')
             time_series_data(:, i, :, j) = corr_node(1:num_basis(j), :)' * basis{j}' + noise * randn(num_samples, num_times);
         end
             corr_node(1:num_basis(j), :) = []; 
