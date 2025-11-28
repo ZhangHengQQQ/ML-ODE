@@ -6,75 +6,99 @@ addpath('function/')
 %% Set the necessary parameters
 samples_set = 100:100:2000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
-num_samples = 20000; % Number of samples
+num_samples = 10000; % Number of samples
 num_basis = [3, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
 obj_num_basis = 3; % Number of common space basis functions
 basis_type = "legendre"; % fourier or legendre
-
-
+lambda = 0.1;
+%%
+num_ci = 5;
+str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
 %%
 for node_idx = 1:length(num_nodes_set)
     num_nodes = num_nodes_set(node_idx);
-    %% load data
-    str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
-    load_path = sprintf("simulation_data/synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat",...
-        num_nodes, num_samples, edge_density,num2str(noise),str, basis_type);
-    load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
-    %% 
-    for ci = 1:5
-        [accuracy(sam_idx, :, ci), precision(sam_idx, :, ci), recall(sam_idx, :, ci), f1_score(sam_idx, :, ci), ...
-            TPR(sam_idx, :, ci), FPR(sam_idx, :, ci), auc_val(sam_idx, :, ci)]...
-            = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, ci);
-    end
-    disp('--------------------------------------------------')
     
-    file_name = sprintf('synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_all_samples_onelambda_duoci_10.26.mat',...
-        num_nodes, num_samples, edge_density,num2str(noise),str);
+    %% 
+    AUC = cell(1, num_ci);
+    ACC = cell(1,num_ci);
+    F1 = cell(1,num_ci);
+    FPR = cell(1,num_ci);
+    TPR = cell(1,num_ci);
+    for ci = 1:num_ci
+        %% load data
+        load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s_repet_%d.mat",...
+            num_nodes, num_samples, edge_density,num2str(noise), str, basis_type, ci);
+        if isfile(load_path)
+            load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
+        else
+            generate_simulation_data(num_basis, num_samples, num_nodes, edge_density, obj_num_basis, noise, basis_type, ci)
+            load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
+        end
+        fprintf('节点个数为%d。重复第%d次--------------------------------------------------\n', num_nodes, ci)
+        [ACC{ci}, F1{ci}, FPR{ci}, TPR{ci}, AUC{ci}]...
+            = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci);
+    end
+    save_path = sprintf('result/synth_result_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat',...
+        num_nodes, num_samples, edge_density,num2str(noise), str, basis_type);
     % Save the results to folder 'result'.
-    save(['result/', file_name])
+    save(save_path)
+    fprintf("\nThe result has been saved to %s.\n", save_path)
 end
 %%
-function [accuracy, precision, recall, f1_score, TPR, FPR, auc]...
-    = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, ci)
+function [ACC, F1, FPR, TPR, AUC]...
+    = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci)
 addpath('function/')
 num_nodes = size(time_series_data, 2);
 num_dim = prod(num_basis);
 X = eval_representation(time_series_data, basis_type, num_basis, times);
 D = diff_mat(obj_num_basis, basis_type);
+fidx = @(i) (i-1)*num_dim+1:i*num_dim;
 %% label
 Label = double(logical(S));
-
+AUC = zeros(1,length(samples_set));
+ACC = cell(1,length(samples_set));
+F1 = cell(1,length(samples_set));
+FPR = cell(1,length(samples_set));
+TPR = cell(1,length(samples_set));
 for sam_idx = 1:length(samples_set)
-    disp(sam_idx)
     num_sam = samples_set(sam_idx);
     %% Solving
-    lambda = 0.1;
     estimatedN = ones(num_nodes);
+    % Initialize B
+    init_B_ij = cell(1,num_nodes);
+    for j = 1:num_nodes
+        B_ij = zeros(obj_num_basis, num_dim * (num_nodes - 1));
+        for i = 1:num_nodes-1
+            rng(j+i+ci+1, 'twister')
+            B_ij(:,fidx(i)) = randn(obj_num_basis, num_dim);
+        end
+        init_B_ij{j} = B_ij;
+    end
+    fprintf('当前样本个数为%d，节点数为%d。正在估计', num_sam, num_nodes);
     for obj_idx = 1:num_nodes
         [estimatedN(obj_idx, :), ~, ~]...
-            = generateN(X(1:num_sam, :), lambda, obj_idx, obj_num_basis, num_nodes, num_dim, B, D, ci);
+            = generateN(X(1:num_sam, :), lambda, obj_idx, obj_num_basis, ...
+            num_nodes, num_dim, init_B_ij{obj_idx}, B, D, fidx);
+        fprintf('.');
     end
-    [accuracy, precision, recall, f1_score, TPR, FPR, auc] = perfromance(Label, estimatedN);
+    [ACC{sam_idx}, F1{sam_idx}, FPR{sam_idx}, TPR{sam_idx}, AUC(sam_idx)] =...
+        perfromance(Label, estimatedN);
+    fprintf('\n')
 end
-
-
-
 end
 %%
-function [RNet, fval, B_ij] = generateN(X, lambda, obj_idx, obj_num_basis, num_nodes, num_dim, B, D, ci)
-fidx = @(i) (i-1)*num_dim+1:i*num_dim;
-% Initialization B
-B_ij = zeros(obj_num_basis, num_dim * (num_nodes - 1));
-for i = 1:num_nodes-1
-    rng(i+ci, 'twister')
-    B_ij(:,fidx(i)) = randn(obj_num_basis, num_dim);
-end
+function [RNet, fval, B_ij] = generateN(X, lambda, obj_idx, obj_num_basis, num_nodes, num_dim, B_ij, B, D, fidx)
+% B_ij = zeros(obj_num_basis, num_dim * (num_nodes - 1));
+% for i = 1:num_nodes-1
+%     rng(i+1+1, 'twister')
+%     B_ij(:,fidx(i)) = randn(obj_num_basis, num_dim);
+% end
 X_obj = X(:, fidx(obj_idx))';
 X(:, fidx(obj_idx)) = [];
 L = norm(X, 2);
-maxiter = 1000000;
+maxiter = 10000;
 fval = zeros(maxiter,1);
 % Line search
 DBX_obj = D * B * X_obj;
@@ -112,10 +136,10 @@ for ite = 1:maxiter
     Qp = Q; Q = gamma*Qp + 1; Cval = (gamma*Qp*Cval + fval_temp)/Q;
 
     %% --------------------- Check for convergence
-    if ite >1
-        fprintf("obj: %d, iter: %d, fval: %f, Relative error:%f\n", obj_idx, ite, fval(ite), (fval(ite-1) - fval(ite))/fval(ite))
-    end
-    if ite > 1 && abs(fval(ite) - fval(ite-1))/fval(ite)<0.00001
+    % if ite >1
+    %     fprintf("obj: %d, iter: %d, fval: %f, Relative error:%f\n", obj_idx, ite, fval(ite), (fval(ite-1) - fval(ite))/fval(ite))
+    % end
+    if ite > 1 && abs(fval(ite) - fval(ite-1))/fval(ite)<0.000001
         break
     end
 
@@ -138,10 +162,8 @@ for i = 1:num_nodes
 end
 C1 = B * X';
 fval = 0.5 * norm(DBX_obj - C1, 'fro')^2 + lambda * r_val;
-
 end
 %%
-
 function B_new = proxB(B_new, mu, num_nodes, obj_num_basis, num_M, fidx)
 for i = 1:num_nodes
     if norm(B_new(:,fidx(i)), 'fro') > mu
@@ -153,30 +175,21 @@ end
 end
 
 %%
-function [accuracy, precision, recall, f1_score, tpr, fpr, auc] = perfromance(Label, RNet)
+function [ACC, F1, FPR, TPR, AUC] = perfromance(Label, RNet)
 idx = eye(size(Label));
 Label = Label(:); RNet = abs(RNet(:)); idx = logical(idx(:));
 Label(idx) = []; RNet(idx) = [];
-
-thr = linspace(0, max(RNet), 300);
-accuracy = zeros(1,length(thr)); precision = zeros(1,length(thr));
-recall = zeros(1,length(thr)); f1_score = zeros(1,length(thr));
-tpr = zeros(1,length(thr)); fpr = zeros(1,length(thr)); auc = zeros(1,length(thr));
-for i = 1:length(thr)
+[FPR,TPR,T, AUC] = perfcurve(Label,RNet,1);
+ACC = zeros(1,length(T)); F1 = zeros(1,length(T));
+for i=1:length(T)
     Rr = RNet;
-    Rr(Rr<thr(i)) = 0;
-    [accuracy(i), precision(i), recall(i), f1_score(i), tpr(i), fpr(i)] = classification_result(Label, Rr);
-    if norm(Rr)==0
-        score = Rr;
-    else
-        score = Rr/max(max(Rr));
-    end
-    [~,~,~, auc(i)] = perfcurve(Label,score,1);
+    Rr(Rr < T(i)) = 0;
+    [ACC(i), F1(i)] = classification_result(Label, Rr);
 end
 end
 
 %%
-function [accuracy, precision, recall, f1_score, TPR, FPR] = classification_result(true_labels, predicted_scores)
+function [accuracy, f1_score] = classification_result(true_labels, predicted_scores)
 predicted_labels = double(logical(predicted_scores));
 [C, ~] = confusionmat(true_labels, predicted_labels, "Order", [1,0]);
 TP = C(1,1); % True Positive
@@ -187,6 +200,4 @@ accuracy = (TP + TN) / sum(C(:));
 precision = TP / (TP + FP);
 recall = TP / (TP + FN);
 f1_score = 2 * (precision * recall) / (precision + recall);
-TPR = TP / (TP + FN);
-FPR = FP / (TN + FP);
 end

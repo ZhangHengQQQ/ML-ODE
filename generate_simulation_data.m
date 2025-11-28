@@ -3,7 +3,7 @@
 % This code only demonstrates the case where the basis function types of the observation space and the common space are identical, 
 % i.e., both using Fourier basis functions or both using Legendre polynomial basis functions.
 %%
-function generate_simulation_data(num_M, num_basis, num_samples, num_nodes, edge_density, obj_num_basis, noise, basis_type)
+function generate_simulation_data(num_basis, num_samples, num_nodes, edge_density, obj_num_basis, noise, basis_type, repet)
 %%  Parameter Description and Default Values
 % num_M = 2; % Number of modalities
 % num_basis = [3, 3]; % Number of basis functions for each modal
@@ -15,7 +15,6 @@ function generate_simulation_data(num_M, num_basis, num_samples, num_nodes, edge
 % basis_type = "fourier"; % Type of basis functions: fourier or legendre
 %% Parameter Format Validation
 arguments
-    num_M            (1,1) double {mustBeInteger,mustBePositive}              = 2
     num_basis        (1,:) double {mustBeInteger,mustBePositive}              = [3, 3]
     num_samples      (1,1) double {mustBeInteger,mustBePositive}              = 100
     num_nodes        (1,1) double {mustBeInteger,mustBePositive}              = 10
@@ -24,6 +23,7 @@ arguments
     obj_num_basis    (1,1) double {mustBeInteger,mustBePositive}              = 3
     noise            (1,1) double {mustBeNonnegative}                         = 0.1
     basis_type       (1,:) char {mustBeMember(basis_type,{'fourier','legendre'})} = 'fourier'
+    repet            (1,1)   double{mustBeInteger,mustBePositive}             = 1  
 end
 if strcmp(basis_type, 'fourier')
     if any(mod(num_basis, 2) == 0)
@@ -34,37 +34,16 @@ if strcmp(basis_type, 'fourier')
         error('When basis_type = "fourier", obj_num_basis must be odd. Current obj_num_basis = %d.', obj_num_basis);
     end
 end
-if num_M ~= length(num_basis)
-    error('The length of num_basis should be equal to num_M');
-end
 %%
 % addpath('function/fdaM/')
 addpath('function/')
 %% Generating a simulation network
 str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
 num_dim = prod(num_basis);
-% i = 0;
-% while 1
-%     rng(i+1)
-%     S = full(sprand(num_nodes, num_nodes, edge_density));
-%     S = S .* (ones(num_nodes) - eye(num_nodes));
-%     if sum(sum(S) == 0) == 0 && sum(sum(S, 2) == 0) == 0
-%         % Prevent any row from being all zeros
-%         break
-%     end
-% end 
-% while 1
-%     rng(i+1)
-%     S = full(sprand(num_nodes, num_nodes, edge_density));
-%     S = S .* (ones(num_nodes) - eye(num_nodes));
-%     if all(sum(S, 2) ~= 0)
-%         % Prevent any row from being all zeros
-%         break
-%     end
-% end 
+num_M = length(num_basis);
 S = zeros(num_nodes, num_nodes);
 for i = 1:num_nodes
-    rng(i+1, 'twister')
+    rng(i+1+repet, 'twister')
     T = full(sprand(1, num_nodes-1, edge_density));
     S(i, :) = [T(1:i-1), 0, T(i:end)];
 end
@@ -75,12 +54,12 @@ S = double(logical(S));
 B_ij = cell(num_nodes);
 for i = 1:length(row_idx)
     if row_idx(i) ~= col_idx(i)
-        rng(i, 'twister')
+        rng(i+repet, 'twister')
         B_ij{row_idx(i), col_idx(i)} = randn(obj_num_basis, num_dim);
     end
 end
 % Initialization B
-rng(1, 'twister')
+rng(1+repet, 'twister')
 tt = randn(num_dim, obj_num_basis);
 B = orth(tt)';
 D = diff_mat(obj_num_basis, basis_type);
@@ -90,7 +69,7 @@ D = diff_mat(obj_num_basis, basis_type);
 myfun = @(X) fun(X, B, B_ij, D, num_M, num_basis, num_nodes, obj_num_basis);
 options = optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt', 'Display', 'none');
 parfor i = 1:num_samples
-    rng(i, 'twister')
+    rng(i+repet, 'twister')
     X = rand(sum(num_basis) * num_nodes, 1)*2-1;
     [X_solution(:, i), fval] = fsolve(myfun, X, options);
     fprintf('Generate sample %d; the value of the objective function %f \n', i, norm(fval,'fro'));
@@ -138,10 +117,10 @@ for i = 1:num_nodes
     for j = 1:num_M
         if strcmp(basis_type, 'fourier')
             fun_data = fd(corr_node(1:num_basis(j), :), basis{j}); 
-            rng(i*num_M + j, 'twister')
+            rng(i*num_M + j+repet, 'twister')
             time_series_data(:, i, :, j) = eval_fd(times, fun_data)' + noise * randn(num_samples, num_times);
         elseif strcmp(basis_type, 'legendre')
-            rng(i*num_M + j, 'twister')
+            rng(i*num_M + j+repet, 'twister')
             time_series_data(:, i, :, j) = corr_node(1:num_basis(j), :)' * basis{j}' + noise * randn(num_samples, num_times);
         end
             corr_node(1:num_basis(j), :) = []; 
@@ -154,9 +133,9 @@ fprintf("\nSimulation data generation completed. Data information as follows:\n"
     num_nodes, num_samples, num_M, edge_density, num2str(noise), str, basis_type);
 
 %% Save the generated data
-save_path = sprintf("simulation_data/synth_myzh_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat",...
-    num_nodes, num_samples, edge_density,num2str(noise),str, basis_type);
-save(save_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
+save_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s_repet_%d.mat",...
+    num_nodes, num_samples, edge_density,num2str(noise),str, basis_type, repet);
+save(save_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type", "repet")
 fprintf("\nThe generated data has been saved to %s.\n", save_path)
 end
 
