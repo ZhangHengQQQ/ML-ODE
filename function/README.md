@@ -1,0 +1,1 @@
+This folder contains all the functions used in this project. The Matlab toolbox fdaM is derived from [Jim Ramsay](https://github.com/markgewhite/fda#).

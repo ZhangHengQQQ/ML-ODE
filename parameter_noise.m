@@ -2,7 +2,7 @@
 clear
 addpath('function/')
 %% Set the necessary parameters
-noise_set = [0,0.2,0.4,0.6,0.8,1]; % Set of the noise parameters $\xi$.
+noise_set = [0,0.2,0.4,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3]; % Set of the noise parameters $\xi$.
 num_samples = 500; % Number of samples
 num_basis = [3, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
@@ -12,6 +12,7 @@ basis_type = "legendre"; % fourier or legendre
 lambda = 0.1;
 %%
 num_ci = 5;
+str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
 %%
 for node_idx = 1:length(num_nodes_set)
     num_nodes = num_nodes_set(node_idx);
@@ -22,12 +23,12 @@ for node_idx = 1:length(num_nodes_set)
     FPR = cell(1,num_ci);
     TPR = cell(1,num_ci);
     for ci = 1:num_ci
-        fprintf('节点个数为%d。重复第%d次--------------------------------------------------\n', num_nodes, ci)
+        fprintf('----------------------Number of nodes is %d. Repeat for the %d-th time ----------------------\n', num_nodes, ci)
         [ACC{ci}, F1{ci}, FPR{ci}, TPR{ci}, AUC{ci}]...
             = noise_for(num_nodes, edge_density, num_samples, num_basis, obj_num_basis, basis_type, noise_set, lambda, ci);
     end
-    save_path = sprintf('simulation_result/synth_noise_result_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat',...
-        num_nodes, num_samples, edge_density,num2str(noise), str, basis_type);
+    save_path = sprintf('simulation_result/synth_noise_result_nodes_%d_samples_%d_density_%0.1f_num_basis_%s_basis_type_%s.mat',...
+        num_nodes, num_samples, edge_density, str, basis_type);
     % Save the results to folder 'result'.
     save(save_path)
     fprintf("\nThe result has been saved to %s.\n", save_path)
@@ -47,8 +48,8 @@ TPR = cell(1,length(noise_set));
 for noise_idx = 1:length(noise_set)
     noise = noise_set(noise_idx);
     %% load data
-    load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s_repet_%d.mat",...
-        num_nodes, num_samples, edge_density,num2str(noise), str, basis_type, ci);
+    load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%0.1f_basis_type_%s_repet_%d.mat",...
+        num_nodes, num_samples, edge_density, noise, str, basis_type, ci);
     if isfile(load_path)
         load(load_path,  "B", "time_series_data", "S", "D", "times", "basis_type")
     else
@@ -70,7 +71,7 @@ for noise_idx = 1:length(noise_set)
         end
         init_B_ij{j} = B_ij;
     end
-    fprintf('当前noise为%d，节点数为%d。正在估计', noise, num_nodes);
+    fprintf('Current noise: %d, number of nodes: %d. Estimating...', noise, num_nodes);
     for obj_idx = 1:num_nodes
         [estimatedN(obj_idx, :), ~, ~]...
             = generateN(X, lambda, obj_idx, obj_num_basis, ...

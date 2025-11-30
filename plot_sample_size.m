@@ -1,15 +1,15 @@
 % This code is used to show the effect of the number of samples on the performance of the model.
 clear
 %%
-samples_set = 100:100:2000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = 50:25:500; % Set the number of samples to vary from 50 to 1000 in steps of 50.
 noise = 0.1; % Noise coefficient $\xi$
-num_samples = 10000; % Number of samples
+num_samples = 500; % Number of samples
 num_basis = [3, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
 obj_num_basis = 3; % Number of common space basis functions
 basis_type = "legendre"; % fourier or legendre
-%% load data
+%% 
 color_set = {[255, 127, 14]/255; [44, 160, 44]/255; [31, 119, 180]/225};
 marker_set = {'square', '>', 'o'};
 figure;
@@ -18,7 +18,7 @@ for j= 1:length(num_nodes_set)
     num_nodes = num_nodes_set(j);
     result_path = 'result\';
     str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
-    file_name = sprintf('result/synth_result_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat',...
+    file_name = sprintf('simulation_result/synth_sample_size_result_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat',...
         num_nodes, num_samples, edge_density,num2str(noise), str, basis_type);
     load(file_name)
     auc_val = cell2mat(AUC');

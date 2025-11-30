@@ -4,9 +4,9 @@
 clear
 addpath('function/')
 %% Set the necessary parameters
-samples_set = 50:50:1000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = 50:25:500; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
-num_samples = 1000; % Number of samples
+num_samples = 500; % Number of samples
 num_basis = [3, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
@@ -27,20 +27,20 @@ for node_idx = 1:length(num_nodes_set)
     TPR = cell(1,num_ci);
     for ci = 1:num_ci
         %% load data
-        load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s_repet_%d.mat",...
-            num_nodes, num_samples, edge_density,num2str(noise), str, basis_type, ci);
+        load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%0.f_num_basis_%s_basis_type_%s_repet_%d.mat",...
+            num_nodes, num_samples, edge_density, noise, str, basis_type, ci);
         if isfile(load_path)
             load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
         else
             generate_simulation_data(num_basis, num_samples, num_nodes, edge_density, obj_num_basis, noise, basis_type, ci)
             load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
         end
-        fprintf('节点个数为%d。重复第%d次--------------------------------------------------\n', num_nodes, ci)
+        fprintf('----------------------Number of nodes is %d. Repeat for the %d-th time ----------------------\n', num_nodes, ci)
         [ACC{ci}, F1{ci}, FPR{ci}, TPR{ci}, AUC{ci}]...
             = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci);
     end
-    save_path = sprintf('simulation_result/synth_sample_size_result_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat',...
-        num_nodes, num_samples, edge_density,num2str(noise), str, basis_type);
+    save_path = sprintf('simulation_result/synth_sample_size_result_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s.mat',...
+        num_nodes, num_samples, edge_density, noise, str, basis_type);
     % Save the results to folder 'result'.
     save(save_path)
     fprintf("\nThe result has been saved to %s.\n", save_path)
@@ -75,7 +75,7 @@ for sam_idx = 1:length(samples_set)
         end
         init_B_ij{j} = B_ij;
     end
-    fprintf('当前样本个数为%d，节点数为%d。正在估计', num_sam, num_nodes);
+    fprintf('Current sample size: %d, number of nodes: %d. Estimating...', num_sam, num_nodes);
     for obj_idx = 1:num_nodes
         [estimatedN(obj_idx, :), ~, ~]...
             = generateN(X(1:num_sam, :), lambda, obj_idx, obj_num_basis, ...

@@ -26,19 +26,19 @@ for node_idx = 1:length(num_nodes_set)
     TPR = cell(1,num_ci);
     for ci =1:5
         %% load data
-        load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s_repet_%d.mat",...
-            num_nodes, num_samples, edge_density,num2str(noise), str, basis_type, ci);
+        load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s_repet_%d.mat",...
+            num_nodes, num_samples, edge_density, noise, str, basis_type, ci);
         if isfile(load_path)
             load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
         else
             generate_simulation_data(num_basis, num_samples, num_nodes, edge_density, obj_num_basis, noise, basis_type, ci)
             load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")
         end
-        fprintf('节点个数为%d。重复第%d次--------------------------------------------------\n', num_nodes, ci)
+        fprintf('----------------------Number of nodes is %d. Repeat for the %d-th time ----------------------\n', num_nodes, ci)
         [ACC{ci}, F1{ci}, FPR{ci}, TPR{ci}, AUC{ci}] = lambda_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, lambda_set, ci);
     end
-    save_path = sprintf('simulation_result/synth_lambda_result_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat',...
-        num_nodes, num_samples, edge_density,num2str(noise), str, basis_type);
+    save_path = sprintf('simulation_result/synth_lambda_result_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s.mat',...
+        num_nodes, num_samples, edge_density, noise, str, basis_type);
     % Save the results to folder 'result'.
     save(save_path)
     fprintf("\nThe result has been saved to %s.\n", save_path)
@@ -74,7 +74,7 @@ for lambda_idx = 1:length(lambda_set)
         end
         init_B_ij{j} = B_ij;
     end
-    fprintf('当前lambda为%d，节点数为%d。正在估计', lambda, num_nodes);
+    fprintf('Current lambda: %d, number of nodes: %d. Estimating...', lambda, num_nodes);
     for obj_idx = 1:num_nodes
         [estimatedN(obj_idx, :), ~, ~]...
             = generateN(X, lambda, obj_idx, obj_num_basis, ...

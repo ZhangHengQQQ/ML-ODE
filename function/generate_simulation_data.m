@@ -129,15 +129,15 @@ end
 %% print information
 fprintf("\nSimulation data generation completed. Data information as follows:\n" + ...
     "Number of nodes: %d\nNumber of samples: %d\nNumber of modalities:%d\nNetwork sparsity: %0.1f\n" + ...
-    "Noise ratio: %s\nNumber of basis functions: %s\nBasis function type: %s\n", ...
-    num_nodes, num_samples, num_M, edge_density, num2str(noise), str, basis_type);
+    "Noise ratio: %0.f\nNumber of basis functions: %s\nBasis function type: %s\n", ...
+    num_nodes, num_samples, num_M, edge_density, noise, str, basis_type);
 
 %% Save the generated data
 if ~isfolder("simulation_data/")
     mkdir("simulation_data/");
 end
-save_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s_repet_%d.mat",...
-    num_nodes, num_samples, edge_density,num2str(noise),str, basis_type, repet);
+save_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s_repet_%d.mat",...
+    num_nodes, num_samples, edge_density,noise,str, basis_type, repet);
 save(save_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type", "repet")
 fprintf("\nThe generated data has been saved to %s.\n", save_path)
 end
