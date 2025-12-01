@@ -4,7 +4,7 @@ clear
 
 %% Set the necessary parameters
 noise_set = [0,0.2,0.4,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3]; % Set of the noise parameters $\xi$.
-x = 1:length(noise_set);
+x=noise_set;
 num_samples = 500; % Number of samples
 num_basis = [3, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
@@ -33,46 +33,17 @@ for j= 1:length(num_nodes_set)
         color_set{j}, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
 end
 legend(h_plot, {'$p=10$','$p=20$','$p=30$'}, 'Interpreter','latex','Location','southwest');
-xlim([1,length(noise_set)])
+% xlim([1,length(noise_set)])
+xlim([noise_set(1),noise_set(end)])
 ylim([0.5,1])
+% xticks(x)
 xlabel('$\xi$','Interpreter','latex');
 ylabel('AUC');
-set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold',...
-    'XTickLabel',{'0','0.2','0.4','0.6','0.8','1'});
 grid on
 hold off;
-
-% 
-% path = 'result\';
-% name = 'synth_main_myzh_all_node_noise_binahua_result.mat';
-% load([path, name])
-% mean_AUC(:,end) = [];
-% std_AUC(:,end) = [];
-% noise_set(end) = [];
-% x = 1:length(noise_set);
-% y1 = mean_AUC(1, :);
-% y2 = mean_AUC(2, :); 
-% y3 = mean_AUC(3, :); 
-% error1 = std_AUC(1, :); 
-% error2 = std_AUC(2, :); 
-% error3 = std_AUC(3, :); 
-% %% plot
-% figure;
-% hold on;
-% plot(x, y1,  'Color', [255, 127, 14]/255, 'MarkerSize',6,'Marker','square', LineWidth=1.5);
-% plot(x, y2, 'Color', [44, 160, 44]/255, 'MarkerSize',6,'Marker','>', LineWidth=1.5);
-% plot(x, y3, 'Color', [31, 119, 180]/225, 'MarkerSize',6,'Marker','o', LineWidth=1.5);
-% fill([x fliplr(x)], [y1+error1 fliplr(y1-error1)], [255, 127, 14]/255, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
-% fill([x fliplr(x)], [y2+error2 fliplr(y2-error2)], [44, 160, 44]/255, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
-% fill([x fliplr(x)], [y3+error3 fliplr(y3-error3)], [31, 119, 180]/225, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
-% 
-% xlim([1,length(noise_set)])
-% ylim([0.5,1])
-% xlabel('$\xi$','Interpreter','latex');
-% ylabel('AUC');
-% set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold',...
-%     'XTickLabel',{'0','0.2','0.4','0.6','0.8','1'});
-% grid on
-% legend('$p=10$','$p=20$','$p=30$','Interpreter','latex');
-% hold off;
-
+set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold');
+set(gcf,'PaperUnits','inches',...
+      'PaperSize',[7 5],...           % PDF 页面大小
+      'PaperPosition',[0 0 7 5],...   % 零边距铺满
+      'PaperPositionMode','manual');
+print(gcf, 'figure/figure_noise.pdf', '-dpdf', '-vector');  % 矢量输出

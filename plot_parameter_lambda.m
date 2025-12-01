@@ -19,8 +19,8 @@ hold on;
 for j= 1:length(num_nodes_set)
     num_nodes = num_nodes_set(j);
     str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
-    file_name = sprintf('simulation_result/synth_lambda_result_nodes_%d_samples_%d_density_%0.1f_noise_%s_num_basis_%s_basis_type_%s.mat',...
-        num_nodes, num_samples, edge_density,num2str(noise), str, basis_type);
+    file_name = sprintf('simulation_result/synth_lambda_result_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s.mat',...
+        num_nodes, num_samples, edge_density, noise, str, basis_type);
     load(file_name)
     auc_val = cell2mat(AUC');
     auc_mean = mean(auc_val);
@@ -33,6 +33,7 @@ for j= 1:length(num_nodes_set)
 end
 legend(h_plot, {'$p=10$','$p=20$','$p=30$'}, 'Interpreter','latex','Location','southwest');
 xlim([1,length(lambda_set)])
+xticks(x)
 xlabel('$\lambda$','Interpreter','latex');
 ylim([0.5,1])
 ylabel('AUC');
@@ -40,3 +41,10 @@ set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold',...
     'XTickLabel',{'1e-5','1e-4','1e-3','1e-2','1e-1','1','1e','1e2','1e3', '1e4'});
 grid on
 hold off;
+set(gca, 'FontName','Times New Roman','FontSize',18,'FontWeight','bold');
+set(gcf,'PaperUnits','inches',...
+      'PaperSize',[7 5],...           % PDF 页面大小
+      'PaperPosition',[0 0 7 5],...   % 零边距铺满
+      'PaperPositionMode','manual');
+print(gcf, 'figure/figure_parameter_lambda.pdf', '-dpdf', '-vector');  % 矢量输出
+
