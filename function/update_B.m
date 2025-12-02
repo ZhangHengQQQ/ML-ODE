@@ -1,9 +1,8 @@
 %%
-function [RNet, fval, B] = update_B(X, B, D, B_ij, obj_num_basis, num_nodes, num_dim, fidx)
-
+function [B, kkt_B] = update_B(X, B, D, B_ij, obj_num_basis, num_nodes, num_dim, fidx)
+num_samples = size(X,1);
 DD = D' * D;
 XX = zeros(num_dim);
-% XC = cell(1,num_nodes);
 XC = zeros(num_dim, obj_num_basis);
 for obj_idx = 1:num_nodes
     X_obj = X(:, fidx(obj_idx))';
@@ -14,34 +13,18 @@ for obj_idx = 1:num_nodes
 end
 alpha = eigs(XX, 1);
 T = alpha * eye(num_dim) - XX;
-M = XC * D+T * B' * DD;
+Z = XC * D;
+M = Z + T * B' * DD;
+[U, ~, V] = svd(M, "econ");
+%% 计算kkt违反程度
+DDBXX = DD * B *XX;
+grad_B = Z' - DDBXX - symmetrize(B*(Z-DDBXX')) * B;
+kkt_B = norm(grad_B, 'fro')^2/(num_samples^2);
+%% 更新B
+B = V * U';
 
-
-X_obj = X(:, fidx(obj_idx))';
-X(:, fidx(obj_idx)) = [];
-dim = size(X_obj, 1);
-XX = X_obj * X_obj';
-
-rXX = XX - alpha * eye(dim);
-%
-
-r_val = 0;
-for i = 1:num_nodes - 1
-    r_val = r_val + norm(B(:,fidx(i)), 'fro');
 end
-C1 = B * X';
-fval(ite) = 0.5 * norm(D * B_obj * X_obj - C1, 'fro')^2 + lambda * r_val;
-%% -----------------------------------------------
-XCD = X_obj * C1' * D;
-old_fval = inf;
-for ci = 1:maxite1
-    [U, ~, V] = svd(0.5 * XCD - 0.5 * rXX * B_obj' * DD, "econ");
-    B_obj = V * U';
-    fval1 = trace(0.5 * B_obj * (XX) * B_obj' * DD - B_obj * XCD);
-    if abs((old_fval - fval1)/fval1) <= 0.001
-        break
-    end
-    old_fval = fval1;
-    % fval1
-end
+%%
+function A_sym = symmetrize(A)
+A_sym = (A + A')/2;
 end
