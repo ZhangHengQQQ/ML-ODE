@@ -38,10 +38,8 @@ ylabel('AUC');
 grid on
 hold off;
 set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold');
-set(gcf,'PaperUnits','inches',...
-      'PaperSize',[7 5],...           % PDF 页面大小
-      'PaperPosition',[0 0 7 5],...   % 零边距铺满
-      'PaperPositionMode','manual');
-print(gcf, 'figure/figure_sample_size.pdf', '-dpdf', '-vector');  % 矢量输出
+
+set(gcf,'Units','inches', 'Position',[1 1 7 5]);
+exportgraphics(gcf, 'figure/figure_sample_size.pdf', 'ContentType', 'vector');  % 矢量输出
 
 
