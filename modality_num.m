@@ -4,7 +4,7 @@
 clear
 addpath('function/')
 %% Set the necessary parameters
-samples_set = 30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = 50:50:30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 30000; % Number of samples
 num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
@@ -14,7 +14,7 @@ obj_num_basis = 3; % Number of common space basis functions
 basis_type = "legendre"; % fourier or legendre
 lambda = 0.1;
 %%
-num_ci = 1;
+num_ci = 5;
 %%
 for num_basis_idx = 1:length(num_basis_set)
     num_basis = num_basis_set{num_basis_idx};
@@ -61,7 +61,12 @@ ACC = cell(1,length(samples_set));
 F1 = cell(1,length(samples_set));
 FPR = cell(1,length(samples_set));
 TPR = cell(1,length(samples_set));
+X_num_set = cell(1, length(samples_set));
 for sam_idx = 1:length(samples_set)
+    num_sam = samples_set(sam_idx);
+    X_num_set{sam_idx} = X(1:num_sam, :);
+end
+parfor sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     %% Solving
     estimatedN = ones(num_nodes);
@@ -78,7 +83,7 @@ for sam_idx = 1:length(samples_set)
     fprintf('Current sample size: %d, number of nodes: %d. Estimating...', num_sam, num_nodes);
     for obj_idx = 1:num_nodes
         [estimatedN(obj_idx, :), ~, ~]...
-            = generateN(X(1:num_sam, :), lambda, obj_idx, obj_num_basis, ...
+            = generateN(X_num_set{sam_idx}, lambda, obj_idx, obj_num_basis, ...
             num_nodes, num_dim, init_B_ij{obj_idx}, B, D, fidx);
         fprintf('.');
     end

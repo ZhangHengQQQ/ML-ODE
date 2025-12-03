@@ -2,7 +2,7 @@
 %%
 clear
 addpath('function/')
-addpath('function/fdaM/')
+addpath('function/fda/')
 addpath('function/tensor_toolbox/')
 
 %% Set the parameters

@@ -22,7 +22,7 @@
 %                  If 'legendre' is chosen, it returns a matrix of Legendre polynomials.
 %
 function basis = create_basis(num_basis, basis_type, times)
-addpath('function/fdaM/')
+addpath('function/fda/')
 if strcmp(basis_type, 'fourier')
     basis = create_fourier_basis([0,1], num_basis);
 elseif strcmp(basis_type, 'legendre')

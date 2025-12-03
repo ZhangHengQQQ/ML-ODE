@@ -70,7 +70,7 @@ for num_basis_set_i =1:length(num_basis_set)
             end
             init_B_ij{j} = B_ij;
         end
-        fprintf('Current noise: %d, number of nodes: %d. Estimating...', noise, num_nodes);
+        fprintf('Current noise: %0.1f, number of nodes: %d. Estimating...', noise, num_nodes);
         for obj_idx = 1:num_nodes
             [estimatedN(obj_idx, :), ~, ~]...
                 = generateN(X, lambda, obj_idx, obj_num_basis, ...

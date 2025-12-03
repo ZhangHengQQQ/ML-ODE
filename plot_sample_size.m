@@ -1,5 +1,6 @@
 % This code is used to show the effect of the number of samples on the performance of the model.
 clear
+close all
 %%
 samples_set = 50:25:500; % Set the number of samples to vary from 50 to 1000 in steps of 50.
 noise = 0.1; % Noise coefficient $\xi$
@@ -37,7 +38,7 @@ xlabel('$n$','Interpreter','latex');
 ylabel('AUC');
 grid on
 hold off;
-set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold');
+set(gca,'FontName','Times New Roman','FontSize',24,'FontWeight','bold');
 
 set(gcf,'Units','inches', 'Position',[1 1 7 5]);
 exportgraphics(gcf, 'figure/figure_sample_size.pdf', 'ContentType', 'vector'); 
