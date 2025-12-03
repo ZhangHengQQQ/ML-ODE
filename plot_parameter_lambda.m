@@ -1,6 +1,7 @@
 % This code is used to show the effect of the parameter %\lambda% on the model performance.
 %%
 clear
+close
 %% Set the necessary parameters
 lambda_set = [0.00001,0.0001,0.001,0.01,0.1,1,10,100,1000, 10000]; % Setting the candidate set for lambda
 x = 1:length(lambda_set);
@@ -25,8 +26,8 @@ for j= 1:length(num_nodes_set)
     auc_val = cell2mat(AUC');
     auc_mean = mean(auc_val);
     auc_std = std(auc_val);
-    h_plot(j) = plot(x, auc_mean,  'Color', color_set{j}, 'MarkerSize',6,...
-        'Marker',marker_set{j}, LineWidth=1.5);
+    h_plot(j) = plot(x, auc_mean,  'Color', color_set{j}, 'MarkerSize', 8,...
+        'Marker',marker_set{j}, LineWidth=2);
     fill([x fliplr(x)], [auc_mean+auc_std fliplr(auc_mean-auc_std)], ...
         color_set{j}, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
 
@@ -38,13 +39,10 @@ xlabel('$\lambda$','Interpreter','latex');
 ylim([0.5,1])
 ylabel('AUC');
 set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold',...
-    'XTickLabel',{'1e-5','1e-4','1e-3','1e-2','1e-1','1','1e','1e2','1e3', '1e4'});
+    'XTickLabel',{'1e-5','1e-4','1e-3','1e-2','1e-1','1','1e1','1e2','1e3', '1e4'});
 grid on
 hold off;
-set(gca, 'FontName','Times New Roman','FontSize',18,'FontWeight','bold');
-set(gcf,'PaperUnits','inches',...
-      'PaperSize',[7 5],...           % PDF 页面大小
-      'PaperPosition',[0 0 7 5],...   % 零边距铺满
-      'PaperPositionMode','manual');
-print(gcf, 'figure/figure_parameter_lambda.pdf', '-dpdf', '-vector');  % 矢量输出
+set(gca, 'FontName','Times New Roman','FontSize',24,'FontWeight','bold');
 
+set(gcf,'Units','inches', 'Position',[1 1 7 5]);
+exportgraphics(gcf, 'figure/figure_parameter_lambda.pdf', 'ContentType', 'vector'); 

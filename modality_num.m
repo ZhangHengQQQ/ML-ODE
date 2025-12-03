@@ -4,9 +4,9 @@
 clear
 addpath('function/')
 %% Set the necessary parameters
-samples_set = 1000:1000:5000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = 30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
-num_samples = 5000; % Number of samples
+num_samples = 30000; % Number of samples
 num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
 num_nodes = 10; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2

@@ -40,6 +40,6 @@ hold off;
 set(gca,'FontName','Times New Roman','FontSize',18,'FontWeight','bold');
 
 set(gcf,'Units','inches', 'Position',[1 1 7 5]);
-exportgraphics(gcf, 'figure/figure_sample_size.pdf', 'ContentType', 'vector');  % 矢量输出
+exportgraphics(gcf, 'figure/figure_sample_size.pdf', 'ContentType', 'vector'); 
 
 

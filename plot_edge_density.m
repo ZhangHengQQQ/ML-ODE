@@ -1,7 +1,7 @@
-% This code is used to plot the effect of noise parameters $\xi$ on model performance.
+% This code is used to plot the effect of edge density parameters $\rho$ on model performance.
 %% load data
 clear
-
+close all
 %% Set the necessary parameters
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 500; % Number of samples
@@ -26,24 +26,22 @@ for j= 1:length(num_nodes_set)
     auc_val = cell2mat(AUC');
     auc_mean = mean(auc_val);
     auc_std = std(auc_val);
-    h_plot(j) = plot(edge_density_set, auc_mean,  'Color', color_set{j}, 'MarkerSize',6,...
-        'Marker',marker_set{j}, LineWidth=1.5);
+    h_plot(j) = plot(edge_density_set, auc_mean,  'Color', color_set{j}, 'MarkerSize',8,...
+        'Marker',marker_set{j}, LineWidth=2);
     fill([edge_density_set fliplr(edge_density_set)], [auc_mean+auc_std fliplr(auc_mean-auc_std)], ...
         color_set{j}, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
 end
 legend(h_plot, {'$p=10$','$p=20$','$p=30$'}, 'Interpreter','latex','Location','southwest');
-% xlim([1,length(noise_set)])
+
 xlim([edge_density_set(1), edge_density_set(end)])
 ylim([0.5,1])
-% xticks(x)
+xticks(edge_density_set)
 xlabel('$\rho$','Interpreter','latex');
 ylabel('AUC');
 
 grid on
 hold off;
-set(gca, 'FontName','Times New Roman','FontSize',18,'FontWeight','bold');
-set(gcf,'PaperUnits','inches',...
-      'PaperSize',[7 5],...           % PDF 页面大小
-      'PaperPosition',[0 0 7 5],...   % 零边距铺满
-      'PaperPositionMode','manual');
-print(gcf, 'figure/figure_edge_density.pdf', '-dpdf', '-vector');  % 矢量输出
+set(gca, 'FontName','Times New Roman','FontSize',24 ,'FontWeight','bold');
+
+set(gcf,'Units','inches', 'Position',[1 1 7 5]);
+exportgraphics(gcf, 'figure/figure_edge_density.pdf', 'ContentType', 'vector'); 

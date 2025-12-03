@@ -36,17 +36,17 @@ end
 function [ACC, F1, FPR, TPR, AUC] ...
     = num_basis_for(num_nodes, edge_density, num_samples, num_basis_set, obj_num_basis, basis_type, noise, lambda, ci)
 addpath('function/')
+AUC = zeros(length(num_basis_set), length(num_basis_set));
+ACC = cell(length(num_basis_set),  length(num_basis_set));
+F1 = cell(length(num_basis_set),length(num_basis_set));
+FPR = cell(length(num_basis_set), length(num_basis_set));
+TPR = cell(length(num_basis_set), length(num_basis_set));
 for num_basis_set_i =1:length(num_basis_set)
-    for num_basis_set_j = 1:length(num_basis_set)
+    for num_basis_set_j = num_basis_set_i:length(num_basis_set)
         num_basis = [num_basis_set(num_basis_set_i), num_basis_set(num_basis_set_j)];
         num_dim = prod(num_basis);
         fidx = @(i) (i-1)*num_dim+1:i*num_dim;
         str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
-        AUC = zeros(length(num_basis_set), length(num_basis_set));
-        ACC = cell(length(num_basis_set),  length(num_basis_set));
-        F1 = cell(length(num_basis_set),length(num_basis_set));
-        FPR = cell(length(num_basis_set), length(num_basis_set));
-        TPR = cell(length(num_basis_set), length(num_basis_set));
         load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s_repet_%d.mat",...
             num_nodes, num_samples, edge_density, noise, str, basis_type, ci);
         if isfile(load_path)

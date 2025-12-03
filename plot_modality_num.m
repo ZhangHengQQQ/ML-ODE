@@ -1,9 +1,9 @@
 % This code is used to show the effect of the number of modality on the performance of the model.
 clear
 %%
-samples_set = 50:25:500; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = 5000:1000:10000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
-num_samples = 500; % Number of samples
+num_samples = 10000; % Number of samples
 num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
 x = 1:length(num_basis_set);
 num_nodes = 10; % Set the number of variables to 10, 20, 30
@@ -26,7 +26,8 @@ for j= 1:length(num_basis_set)
         num_nodes, num_samples, edge_density, noise, str, basis_type);
     load(file_name)
     auc_val = cell2mat(AUC');
-    auc_mean = mean(auc_val);
+    % auc_mean = mean(auc_val);
+    auc_mean = auc_val;
     auc_std = std(auc_val);
     h_plot(j) = plot(samples_set, auc_mean,  'Color', color_set{j}, 'MarkerSize',6,...
         'Marker',marker_set{j}, LineWidth=1.5);

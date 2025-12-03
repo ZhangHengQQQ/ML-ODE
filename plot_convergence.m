@@ -22,23 +22,23 @@ t.Padding = 'tight';
 numiter = max_iter;
 x = 1:numiter;
 LineWidth = 2;
-FontSize = 18;
+FontSize = 22;
 
 nexttile;
 plot(x, fval, 'LineWidth', LineWidth, 'Color',[255, 127, 14]/255);
-legend('Eq.(15) Objective', 'Interpreter','latex', 'EdgeColor', 'none');
+legend('Obj. val. (15)', 'Interpreter','latex', 'EdgeColor', 'none');
 set(gca,'FontName','Times New Roman','FontSize',FontSize, 'FontWeight','bold');
 grid on
 
 nexttile;
 plot(x, kkt_B, 'LineWidth', LineWidth, 'Color',[44, 160, 44]/255);
-legend('KKT Violation of $B$','Interpreter','latex', 'EdgeColor', 'none');
+legend('KKT viol. $B$','Interpreter','latex', 'EdgeColor', 'none');
 set(gca,'FontName','Times New Roman','FontSize',FontSize,'FontWeight','bold');
 grid on
 
 nexttile;
 plot(x, kkt_B_ij, 'LineWidth', LineWidth, 'Color',[31, 119, 180]/225);
-legend('KKT Violation of $B_{j}$','Interpreter','latex', 'EdgeColor', 'none');
+legend('KKT viol. $B_{j}$','Interpreter','latex', 'EdgeColor', 'none');
 set(gca,'FontName','Times New Roman','FontSize',FontSize,'FontWeight','bold');
 grid on
 
