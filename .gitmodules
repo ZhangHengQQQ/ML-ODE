@@ -1,0 +1,6 @@
+[submodule "function/fda"]
+	path = function/fda
+	url = https://github.com/markgewhite/fda.git
+[submodule "function/tensor_toolbox"]
+	path = function/tensor_toolbox
+	url = https://gitlab.com/tensors/tensor_toolbox.git
