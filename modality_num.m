@@ -3,11 +3,15 @@
 %%
 clear
 addpath('function/')
+diary('simulation_result/modality_num_output.log'); 
+diary on;
 %% Set the necessary parameters
 samples_set = 50:50:30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 30000; % Number of samples
-num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+% num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+num_basis_set = {[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+
 num_nodes = 10; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
 obj_num_basis = 3; % Number of common space basis functions
@@ -45,6 +49,7 @@ for num_basis_idx = 1:length(num_basis_set)
     save(save_path)
     fprintf("\nThe result has been saved to %s.\n", save_path)
 end
+diary off;
 %%
 function [ACC, F1, FPR, TPR, AUC]...
     = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci)
@@ -66,7 +71,7 @@ for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     X_num_set{sam_idx} = X(1:num_sam, :);
 end
-parfor sam_idx = 1:length(samples_set)
+for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     %% Solving
     estimatedN = ones(num_nodes);

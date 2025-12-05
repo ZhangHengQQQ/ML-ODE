@@ -26,8 +26,8 @@ for j= 1:length(num_basis_set)
         num_nodes, num_samples, edge_density, noise, str, basis_type);
     load(file_name)
     auc_val = cell2mat(AUC');
-    % auc_mean = mean(auc_val);
-    auc_mean = auc_val;
+    auc_mean = mean(auc_val);
+    % auc_mean = auc_val;
     auc_std = std(auc_val);
     h_plot(j) = plot(samples_set, auc_mean,  'Color', color_set{j}, 'MarkerSize',6,...
         'Marker',marker_set{j}, LineWidth=1.5);
