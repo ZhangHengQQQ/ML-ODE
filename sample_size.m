@@ -3,6 +3,8 @@
 %%
 clear
 addpath('function/')
+record_log(mfilename)
+diary on;
 %% Set the necessary parameters
 samples_set = 50:25:500; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
@@ -45,6 +47,7 @@ for node_idx = 1:length(num_nodes_set)
     save(save_path)
     fprintf("\nThe result has been saved to %s.\n", save_path)
 end
+diary off
 %%
 function [ACC, F1, FPR, TPR, AUC]...
     = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci)

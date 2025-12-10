@@ -38,9 +38,11 @@ def read_atec_peak(data_path, temp_path):
 # -------------------------------------------------
 def atac_peak2genename(temp_path):
     # 将ATAC peak转换为基因名称
-
-# 1) 读 peaks (bed)
+    # 将ATAC peak转换为基因名称
+    # 1) 读 peaks (bed)
     peaks = pr.read_bed(temp_path+"/atac_peaks.bed")
+    peaksdf = peaks.df
+    peaksdf['se'] = peaksdf['Start'].astype(str)+'-'+peaksdf['End'].astype(str)
     # 2) 读 GTF 注释（hg38）
     gtf = read_gtf("gencode.v43.basic.annotation.gtf")  # 你需要自己准备hg38 gtf
     gtf_row_gene = gtf.filter(gtf["feature"] == "gene")
@@ -52,16 +54,14 @@ def atac_peak2genename(temp_path):
     # 3) 找最近基因（或用 join 看重叠）
     nearest = peaks.nearest(genes)   # 最近基因
     df = nearest.df
+    df['se'] = df['Start'].astype(str)+'-'+df['End'].astype(str)
+    df_unique = df.drop_duplicates(subset="se")
     # 4) 整理出 ENSEMBL / SYMBOL / geneId
-    gene_names = df[["gene_id","gene_name"]].rename(
+    df_merge = peaksdf.merge(df_unique, on='se', how='left', sort=False)
+    gene_names = df_merge[["gene_id","gene_name"]].rename(
         columns={"gene_id":"ENSEMBL", "gene_name":"SYMBOL"}
     )
-    # 如果你还想补 Entrez geneId，可用 mygene 映射（见下）
-    # 5) 前面加 64 行 NA
-    pad = pd.DataFrame({"ENSEMBL":[pd.NA]*64, "SYMBOL":[pd.NA]*64, "geneId":[pd.NA]*64})
-    gene_names["geneId"] = pd.NA  # 先占位
-    out = pd.concat([pad, gene_names], ignore_index=True)
-    out.to_csv(temp_path + "/train_multi_input.h5.gene_name.csv", index=False)
+    gene_names.to_csv(temp_path + "/train_multi_input.h5.gene_name.csv", index=False)
 
 def read_mrna_name(data_path, temp_path):
     # 读取mrna数据并保存基因名和细胞id
@@ -98,7 +98,8 @@ def mrna_name_convert(temp_path):
     gene_symbols = dataset.query(
         attributes=['ensembl_gene_id', 'hgnc_symbol', 'entrezgene_id']
     )
-    merged = data.merge(gene_symbols, on="Gene stable ID", how="left")
+    gene_unique = gene_symbols.drop_duplicates(subset="Gene stable ID")
+    merged = data.merge(gene_unique, on="Gene stable ID", how="left", sort=False)
     # 保存结果到新的 CSV 文件
     merged.to_csv(temp_path + "/train_multi_targets.h5.gene_name.csv", index=False)
     # 查看转换结果
@@ -125,7 +126,7 @@ def RNA_process_gene(gene_idx, gene_name, gene_to_row_idx, RNA_values):
         print(f"Gene {gene_name} not found!")
         return gene_idx, RNA_values[0, :].squeeze()  # 返回 None 表示没有结果
 
-    # 获取 ATAC 的值并处理
+    # 获取 RNA 的值并处理
     curr_gen_rna = RNA_values[row_idx, :].squeeze()
     if curr_gen_rna.ndim == 1:  # 如果只有一个行索引
         return gene_idx, curr_gen_rna
@@ -159,8 +160,9 @@ def processing_data_byrow(data_path, temp_path):
 
     days = [2, 3, 4, 7]
     for day in days:
+        print("processing_data_byrow" + f"day: {day}")
         cell_ids = metadata['cell_id'][metadata['day'] == day].tolist()
-
+        print('正在处理RNA数据')
         # RNA数据+
         inter_rna_cell_ids = list(set(cell_ids) & set(rna_cell_ids))
         rna_cell_ids_idx = [rna_cell_ids.index(cell_id) for cell_id in tqdm(inter_rna_cell_ids)]
@@ -174,7 +176,7 @@ def processing_data_byrow(data_path, temp_path):
         RNA_values_array = RNA_values[rna_cell_ids_idx_sorted, :]
         RNA_values_array = RNA_values_array.transpose()
         # sparse_RNA_data = scipy.sparse.csr_matrix(RNA_values_array.transpose())
-
+        print('正在处理ATAC数据')
         #ATAC数据
         inter_atac_cell_ids = list(set(cell_ids) & set(atac_cell_ids))
         atac_cell_ids_idx = [atac_cell_ids.index(cell_id) for cell_id in tqdm(inter_atac_cell_ids)]
@@ -188,7 +190,7 @@ def processing_data_byrow(data_path, temp_path):
         ATAC_values_array = ATAC_values[atac_cell_ids_idx_sorted, :]
         ATAC_values_array = ATAC_values_array.transpose()
         # sparse_ATAC_data = scipy.sparse.csr_matrix(ATAC_values_array.transpose())
-
+        print('正在保存数据')
         # 保存数据
         np.savez(temp_path + '/' + f'day_{day}_RNA_ATAC_data.npz',
                  RNA_data=RNA_values_array, ATAC_data=ATAC_values_array,
@@ -198,57 +200,56 @@ def processing_data_byrow(data_path, temp_path):
 
 
 
-def processing_data_bycol(data_path, temp_path):
-
+def processing_data_bycol(temp_path):
     days = [2, 3, 4, 7]
-
     all_atac_gene_name = pd.read_csv(temp_path + '/train_multi_input.h5.gene_name.csv')['SYMBOL']
-    all_rna_gene_name = pd.read_csv(temp_path + '/train_multi_targets.h5.gene_name.csv')['gene_name']
+    all_rna_gene_name = pd.read_csv(temp_path + '/train_multi_targets.h5.gene_name.csv')['HGNC symbol']
     inter_gene_name = list(set(all_atac_gene_name) & set(all_rna_gene_name))
-
     for day in days:
+        print("processing_data_bycol" + f"day: {day}")
         # 载入数据
         load_data = np.load(temp_path + '/' + f'day_{day}_RNA_ATAC_data.npz', allow_pickle=True)
         sparse_RNA_data = load_data['RNA_data']
         sparse_ATAC_data = load_data['ATAC_data']
         inter_rna_cell_ids = load_data['inter_rna_cell_ids_sorted']
         inter_atac_cell_ids = load_data['inter_atac_cell_ids_sorted']
-
+        print('开始处理ATAC')
         # 新建ATAC和RNA数据
         cell_num = len(inter_atac_cell_ids)
         gene_num = len(inter_gene_name)
         ATAC_mean = np.zeros((gene_num, cell_num))
         RNA_mean = np.zeros((gene_num, cell_num))
 
-
         ATAC_gene_to_row_idx = {gene: all_atac_gene_name[all_atac_gene_name == gene].index.tolist() for gene in
                            tqdm(inter_gene_name)}
 
-        ATAC_results = Parallel(n_jobs=-1)(
-            delayed(ATAC_process_gene)(gene_idx, gene_name, ATAC_gene_to_row_idx, sparse_ATAC_data)
-            for gene_idx, gene_name in tqdm(enumerate(inter_gene_name), total=len(inter_gene_name)))
+        ATAC_results = []
+        for gene_idx, gene_name in tqdm(enumerate(inter_gene_name), total=len(inter_gene_name)):
+            res = ATAC_process_gene(gene_idx, gene_name, ATAC_gene_to_row_idx, sparse_ATAC_data)
+            ATAC_results.append(res)
+
         for gene_idx, result in ATAC_results:
             if result is not None:
                 ATAC_mean[gene_idx, :] = result
-
+        print('开始处理RNA')
         # -------------------------------------
         RNA_gene_to_row_idx = {gene: all_rna_gene_name[all_rna_gene_name == gene].index.tolist() for gene in
                                 tqdm(inter_gene_name)}
 
-        RNA_results = Parallel(n_jobs=-1)(
-            delayed(RNA_process_gene)(gene_idx, gene_name, RNA_gene_to_row_idx, sparse_RNA_data)
-            for gene_idx, gene_name in tqdm(enumerate(inter_gene_name), total=len(inter_gene_name)))
+        RNA_results = []
+        for gene_idx, gene_name in tqdm(enumerate(inter_gene_name), total=len(inter_gene_name)):
+            res = RNA_process_gene(gene_idx, gene_name, RNA_gene_to_row_idx, sparse_RNA_data)
+            RNA_results.append(res)
+
         for gene_idx, result in RNA_results:
             if result is not None:
                 RNA_mean[gene_idx, :] = result
-
+        print('开始保存数据')
         np.savez(temp_path + '/' + f'day_{day}_RNA_ATAC_data_mean.npz',
                  RNA_mean=RNA_mean, ATAC_mean=ATAC_mean, inter_rna_cell_ids=inter_rna_cell_ids,
                  inter_atac_cell_ids=inter_atac_cell_ids, inter_gene_name=inter_gene_name)
-
+        print(f"第{day}天已完成")
 def npz2mat(temp_path, save_path):
-
-    
     cell_type = 'HSC'
     num_sample = 500
     # cell_type = 'HSC'
@@ -333,8 +334,8 @@ temp_path = "processed_data/"
 save_path = "data/"
 # read_atec_peak(data_path, temp_path)
 # atac_peak2genename(temp_path)
-read_mrna_name(data_path, temp_path)
-mrna_name_convert(temp_path)
-processing_data_byrow(data_path, temp_path)
-processing_data_bycol(data_path, temp_path)
-npz2mat(temp_path, save_path)
+# read_mrna_name(data_path, temp_path)
+# mrna_name_convert(temp_path)
+# processing_data_byrow(data_path, temp_path)
+processing_data_bycol(temp_path)
+# npz2mat(temp_path, save_path)

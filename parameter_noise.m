@@ -1,6 +1,8 @@
 % This code is used to explore the effect of noise parameters $\xi$ model performance.
 clear
 addpath('function/')
+record_log(mfilename)
+diary on;
 %% Set the necessary parameters
 noise_set = [0,0.2,0.4,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3]; % Set of the noise parameters $\xi$.
 num_samples = 500; % Number of samples
@@ -33,6 +35,7 @@ for node_idx = 1:length(num_nodes_set)
     save(save_path)
     fprintf("\nThe result has been saved to %s.\n", save_path)
 end
+diary off
 %%
 function [ACC, F1, FPR, TPR, AUC] ...
     = noise_for(num_nodes, edge_density, num_samples, num_basis, obj_num_basis, basis_type, noise_set, lambda, ci)

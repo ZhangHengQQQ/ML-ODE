@@ -14,9 +14,13 @@ real_data/processed_data/*
 
 real_data/result/*
 !real_data/result/README.md
+
 *.gtf
 *.gtf.gz
 *.h5ad
 *.npz
 *.pkl
 *.log
+
+log
+!log/README.md
