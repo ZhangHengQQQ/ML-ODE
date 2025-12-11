@@ -37,7 +37,7 @@ set(gca,'FontName','Times New Roman','FontSize',FontSize,'FontWeight','bold');
 grid on
 
 nexttile;
-plot(x, kkt_B_ij, 'LineWidth', LineWidth, 'Color',[31, 119, 180]/225);
+plot(x, mean(kkt_B_ij), 'LineWidth', LineWidth, 'Color',[31, 119, 180]/255);
 legend('KKT viol. $B_{j}$','Interpreter','latex', 'EdgeColor', 'none');
 set(gca,'FontName','Times New Roman','FontSize',FontSize,'FontWeight','bold');
 grid on
@@ -49,7 +49,7 @@ set(gca,'FontName','Times New Roman','FontSize',FontSize,'FontWeight','bold');
 grid on
 
 nexttile;
-plot(x, err_B_ij, 'LineWidth', LineWidth, 'Color','#E66254');
+plot(x, err_B_ij, 'LineWidth', LineWidth, 'Color',[230,98,84]/255);
 leg = legend('$\|B^{t+1}_j-B^{t}_j\|_F$', 'Interpreter','latex', 'EdgeColor', 'none');
 set(gca,'FontName','Times New Roman','FontSize',FontSize,'FontWeight','bold');
 grid on
@@ -60,5 +60,5 @@ xlabel(t, 'Number of iterations', 'FontName','Times New Roman','FontSize',20,'Fo
 
 
 set(gcf,'Units','inches', 'Position',[1 1 17 3]);
-exportgraphics(gcf, 'figure/figure_convergence_size.pdf', 'ContentType', 'vector');
+exportgraphics(gcf, 'figure/figure_convergence.pdf', 'ContentType', 'vector');
 

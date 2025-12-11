@@ -6,15 +6,15 @@ addpath('function/')
 record_log(mfilename)
 diary on;
 % 获取当前可用的核心数
-numCores = feature('numCores');
+% numCores = feature('numCores');
 % 设置并行池，使用所有核心减一
-parpool(numCores - 1);
+% parpool(numCores);
 %% Set the necessary parameters
 samples_set = 50:50:30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 30000; % Number of samples
-num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
-% num_basis_set = {[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+% num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+num_basis_set = {[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
 
 num_nodes = 10; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
@@ -75,7 +75,7 @@ for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     X_num_set{sam_idx} = X(1:num_sam, :);
 end
-parfor sam_idx = 1:length(samples_set)
+for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     %% Solving
     estimatedN = ones(num_nodes);

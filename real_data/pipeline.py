@@ -11,7 +11,6 @@ from pybiomart import Dataset
 from joblib import Parallel, delayed
 from tqdm import tqdm
 from scipy.io import savemat
-    # data_path = 'open-problems-multimodal'
 
 def read_atec_peak(data_path, temp_path):
 # read ATAC 读取每个peak的位置并保存为bed文件
@@ -204,7 +203,7 @@ def processing_data_bycol(temp_path):
     days = [2, 3, 4, 7]
     all_atac_gene_name = pd.read_csv(temp_path + '/train_multi_input.h5.gene_name.csv')['SYMBOL']
     all_rna_gene_name = pd.read_csv(temp_path + '/train_multi_targets.h5.gene_name.csv')['HGNC symbol']
-    inter_gene_name = list(set(all_atac_gene_name) & set(all_rna_gene_name))
+    inter_gene_name = list(set(all_atac_gene_name.dropna()) & set(all_rna_gene_name.dropna()))
     for day in days:
         print("processing_data_bycol" + f"day: {day}")
         # 载入数据
@@ -249,34 +248,56 @@ def processing_data_bycol(temp_path):
                  RNA_mean=RNA_mean, ATAC_mean=ATAC_mean, inter_rna_cell_ids=inter_rna_cell_ids,
                  inter_atac_cell_ids=inter_atac_cell_ids, inter_gene_name=inter_gene_name)
         print(f"第{day}天已完成")
+
+def align_atac_mrna(data_path, temp_path):
+
+    meta_data = pd.read_csv(data_path + '/' + 'metadata.csv')
+    cell_types = meta_data['cell_type'].unique()
+    days = [2, 3, 4, 7]
+    for day in days:
+        load_data = np.load(temp_path + '/' + f'day_{day}_RNA_ATAC_data_mean.npz', allow_pickle=True)
+        RNA_mean = load_data['RNA_mean']
+        ATAC_mean = load_data['ATAC_mean']
+        inter_atac_cell_ids = load_data['inter_atac_cell_ids']
+        inter_rna_cell_ids = load_data['inter_rna_cell_ids']
+        RNA_ATAC_inter_gene_name = load_data['inter_gene_name'].tolist()
+        inter_gene_name = RNA_ATAC_inter_gene_name
+
+        for cell_type in cell_types:
+            print(f'正在处理第{day}天的细胞类型{cell_type}')
+            # 针对于RNA和ATAC
+            cell_idx = (meta_data['cell_type'] == cell_type) & (meta_data['technology'] == 'multiome') & (
+                    meta_data['day'] == day)
+            cell_ids_cell_type = meta_data['cell_id'][cell_idx].tolist()
+            cell_id_inter = [list(inter_atac_cell_ids).index(cell_id) for cell_id in tqdm(cell_ids_cell_type) if
+                             cell_id in inter_atac_cell_ids]
+            RNA_ATAC_data = np.stack((RNA_mean[:, cell_id_inter], ATAC_mean[:, cell_id_inter]), axis=2)
+            np.savez(temp_path + '/' + f'RNA_ATAC_cell_type_{cell_type}_day_{day}_data.npz',
+                     RNA_ATAC_data=RNA_ATAC_data, RNA_ATAC_cell_id=cell_ids_cell_type,
+                     gene_name=inter_gene_name)
+
 def npz2mat(temp_path, save_path):
     cell_type = 'HSC'
     num_sample = 500
-    # cell_type = 'HSC'
     days = [2, 3, 4, 7]
     gene_name_s = []
     RNA_ATAC_cell_id_s = []
-    Prot_cell_id_s = []
-    RNA_ATAC_data_s = []
-    process_path = 'processed_data/'
     RNA_data = []
     ATAC_data = []
     Prot_data = []
-    for day in days:
-        file_name = f'RNA_ATAC_Prot_cell_type_{cell_type}_day_{day}_data.npz'
-        RNA_ATAC_Prot_cell_type_day_data = np.load(temp_path + file_name, allow_pickle=True)
-        RNA_ATAC_data = RNA_ATAC_Prot_cell_type_day_data['RNA_ATAC_data']
+    for day in tqdm(days):
+        file_name = f'RNA_ATAC_cell_type_{cell_type}_day_{day}_data.npz'
+        RNA_ATAC_cell_type_day_data = np.load(temp_path + file_name, allow_pickle=True)
+        RNA_ATAC_data = RNA_ATAC_cell_type_day_data['RNA_ATAC_data']
         RNA_data.append(RNA_ATAC_data[:, :, 0])
         ATAC_data.append(RNA_ATAC_data[:, :, 1])
-        Prot_data.append(RNA_ATAC_Prot_cell_type_day_data['Prot_data'])
-        RNA_ATAC_cell_id_s.append(RNA_ATAC_Prot_cell_type_day_data['RNA_ATAC_cell_id'])
-        Prot_cell_id_s.append(RNA_ATAC_Prot_cell_type_day_data['Prot_cell_id'])
-        gene_name_s.append(RNA_ATAC_Prot_cell_type_day_data['gene_name'])
+        RNA_ATAC_cell_id_s.append(RNA_ATAC_cell_type_day_data['RNA_ATAC_cell_id'])
+        gene_name_s.append(RNA_ATAC_cell_type_day_data['gene_name'])
 
     gene_name = list(gene_name_s[0])
     gene_name = list(map(str, gene_name))
-
-    RNA_ATAC_Prot_data_time = np.empty((num_sample, len(gene_name), len(days), 3))
+    # RNA_ATAC_data_time是一个四阶张量，第0个方向是样本，第1个方向是基因，第2个方向是时间，第3个方向是模态
+    RNA_ATAC_data_time = np.empty((num_sample, len(gene_name), len(days), 2))
 
     for i in range(len(days)):
         RNA_time = RNA_data[i]
@@ -284,58 +305,199 @@ def npz2mat(temp_path, save_path):
         RNA_ATAC_cell_num = RNA_time.shape[1]
         RNA_ATAC_per_cell = int(RNA_ATAC_cell_num / num_sample)
 
-        Prot_time = Prot_data[i]
-        Prot_cell_num = Prot_time.shape[1]
-        Prot_per_cell = int(Prot_cell_num / num_sample)
-
         for j in range(num_sample):
-            RNA_ATAC_Prot_data_time[j, :, i, 0] = RNA_time[:, j * RNA_ATAC_per_cell:(j + 1) * RNA_ATAC_per_cell].mean(axis=1)
-            RNA_ATAC_Prot_data_time[j, :, i, 1] = ATAC_time[:, j * RNA_ATAC_per_cell:(j + 1) * RNA_ATAC_per_cell].mean(axis=1)
-            RNA_ATAC_Prot_data_time[j, :, i, 2] = Prot_time[:, j * Prot_per_cell:(j + 1) * Prot_per_cell].mean(axis=1)
-
+            RNA_ATAC_data_time[j, :, i, 0] = RNA_time[:, j * RNA_ATAC_per_cell:(j + 1) * RNA_ATAC_per_cell].mean(axis=1)
+            RNA_ATAC_data_time[j, :, i, 1] = ATAC_time[:, j * RNA_ATAC_per_cell:(j + 1) * RNA_ATAC_per_cell].mean(axis=1)
 
     # 删除零多的基因
-    om1 = RNA_ATAC_Prot_data_time[:, :, :, 0]
+    om1 = RNA_ATAC_data_time[:, :, :, 0]
     norm_list1 = []
+    var_list1 = []
     for i in range(om1.shape[1]):
         om1_gen = om1[:, i, :]
         norm_list1.append(np.linalg.norm(om1_gen, 'fro'))
+        var_list1.append(om1_gen.var(axis=1).mean())
 
-    om2 = RNA_ATAC_Prot_data_time[:, :, :, 1]
+    om2 = RNA_ATAC_data_time[:, :, :, 1]
     norm_list2 = []
+    var_list2 = []
     for i in range(om2.shape[1]):
         om2_gen = om2[:, i, :]
         norm_list2.append(np.linalg.norm(om2_gen, 'fro'))
+        var_list2.append(om2_gen.var(axis=1).mean())
 
-    om3 = RNA_ATAC_Prot_data_time[:, :, :, 2]
-    norm_list3 = []
-    for i in range(om3.shape[1]):
-        om3_gen = om3[:, i, :]
-        norm_list3.append(np.linalg.norm(om3_gen, 'fro'))
 
     norm_list1 = np.array(norm_list1)
     norm_list2 = np.array(norm_list2)
-    norm_list3 = np.array(norm_list3)
+    var_list1 = np.array(var_list1)
+    var_list2 = np.array(var_list2)
+
     th = 1
-    zeros_idx1 = norm_list1 > th
-    zeros_idx2 = norm_list2 > th
-    zeros_idx3 = norm_list3 > th
-    zeros_idx = np.logical_and(np.logical_and(zeros_idx1, zeros_idx2), zeros_idx3)
+    k = 1000
 
-    RNA_ATAC_Prot_data_time = RNA_ATAC_Prot_data_time[:, zeros_idx, :, :]
-    gene_name = np.array(gene_name)[zeros_idx]
+    zeros_idx1 = (norm_list1 > th).nonzero()[0]
+    zeros_idx2 = (norm_list2 > th).nonzero()[0]
+    inter_norm = np.intersect1d(zeros_idx1, zeros_idx2)
 
-    savemat(save_path + f"/RNA_ATAC_Prot_{cell_type}_real_data.mat", {"RNA_ATAC_data_time": RNA_ATAC_Prot_data_time,
-                                    "gene_name": gene_name})
-    
+    idx1 = np.argpartition(var_list1, -k)[-k:]
+    idx2 = np.argpartition(var_list2, -k)[-k:]
+    inter_var = np.intersect1d(idx1, idx2)
+
+    inter = np.intersect1d(inter_var, inter_norm)
+
+    RNA_ATAC_data_time = RNA_ATAC_data_time[:, inter, :, :]
+    gene_name_nd = np.array(gene_name)[inter]
+    gene_name_df = pd.DataFrame({'gene_name': gene_name_nd})
+    gene_name_df.to_csv(save_path+'gene_name.csv', index=False)
+    print(f'正在保存细胞类型{cell_type}')
+    savemat(save_path + f"/RNA_ATAC_{cell_type}_real_data.mat", {"RNA_ATAC_data_time": RNA_ATAC_data_time,
+                                                                 "gene_name": gene_name_nd, "time": days},
+                                                                 )
+
+def build_label_from_databases(subdata_path):
+    databases = {
+        'RegNetwork': {
+            'path': 'grn_databases/RegNetwork 2025.txt',
+            'sep': '\t',
+            'has_header': True,
+            'tf_col': 0,      # 调控子列
+            'target_col': 2   # 被调控基因列
+        },
+        'DoRothEA': {
+            'path': 'grn_databases/DoRothEA/DoRothEA.csv',
+            'sep': ',',
+            'has_header': True,
+            'tf_col': 1,
+            'target_col': 2
+        },
+        'KEGG': {
+            'path': 'grn_databases/kegg/KEGG_human_network_2022.csv',
+            'sep': ',',
+            'has_header': True,
+            'tf_col': 1,
+            'target_col': 3
+        },
+        'TRRUST': {
+            'path': 'grn_databases/TRRUST/trrust_rawdata.human.tsv',
+            'sep': '\t',
+            'has_header': False,
+            'tf_col': 0,
+            'target_col': 1
+        }
+    }
+
+    # output_dir = 'real_data/data'
+    # os.makedirs(output_dir, exist_ok=True)
+
+    # ==============================
+    # 1. 读取 subdata.txt 获取基因列表
+    # ==============================
+    print("正在读取 gene_name.txt ...")
+    subdata_df = pd.read_csv(subdata_path+'gene_name.csv', sep=',', index_col=0)
+    genes = subdata_df.index.tolist()  # 行名 = 基因列表
+    n_genes = len(genes)
+
+    print(f"从 subdata.txt 读取到 {n_genes} 个基因")
+    print(f"前10个基因: {genes[:10]}")
+
+    # 创建基因索引字典（便于快速查找）
+    gene_to_idx = {gene: idx for idx, gene in enumerate(genes)}
+
+    # ==============================
+    # 2. 处理每个数据库，构建GRN
+    # ==============================
+    for db_name, db_config in databases.items():
+        print(f"\n{'='*60}")
+        print(f"正在处理 {db_name} 数据库...")
+        print(f"{'='*60}")
+
+        # 读取数据库文件
+        try:
+            if db_config['has_header']:
+                db_df = pd.read_csv(db_config['path'], sep=db_config['sep'])
+            else:
+                db_df = pd.read_csv(db_config['path'], sep=db_config['sep'], header=None)
+
+            print(f"✓ 读取成功，共 {len(db_df)} 条调控关系")
+        except Exception as e:
+            print(f"✗ 读取失败: {e}")
+            continue
+
+        # 提取调控关系：(调控子, 被调控基因)
+        tf_col = db_config['tf_col']
+        target_col = db_config['target_col']
+
+        tfs = db_df.iloc[:, tf_col].astype(str).str.upper()
+        targets = db_df.iloc[:, target_col].astype(str).str.upper()
+
+        regulatory_pairs = set(zip(tfs, targets))
+        print(f"提取到 {len(regulatory_pairs)} 条调控关系")
+
+        # 过滤：只保留两端都在基因列表中的调控关系
+        gene_set = set(g.upper() for g in genes)
+        valid_pairs = [
+            (tf, target) for tf, target in regulatory_pairs
+            if tf in gene_set and target in gene_set
+        ]
+
+        print(f"在基因列表中匹配到 {len(valid_pairs)} 条调控关系")
+
+        # ==============================
+        # 3. 构建GRN矩阵
+        # ==============================
+        GRN = np.zeros((n_genes, n_genes), dtype=np.int8)
+
+        for tf, target in valid_pairs:
+            # 查找基因索引（需要case-insensitive匹配）
+            tf_idx = None
+            target_idx = None
+
+            for i, gene in enumerate(genes):
+                if gene.upper() == tf.upper():
+                    tf_idx = i
+                if gene.upper() == target.upper():
+                    target_idx = i
+
+            if tf_idx is not None and target_idx is not None:
+                GRN[tf_idx, target_idx] = 1
+
+        # ==============================
+        # 4. 保存GRN矩阵为 {}_B_test.txt
+        # ==============================
+        output_path = os.path.join(subdata_path, f'label_{db_name}.csv')
+
+        GRN_df = pd.DataFrame(GRN, index=genes, columns=genes)
+        GRN_df.to_csv(output_path, sep=',', index=True, header=True)
+
+        print(f"✓ 保存完成: {output_path}")
+        print(f"  矩阵维度: {GRN_df.shape}")
+        print(f"  非零元素（调控关系）: {(GRN_df == 1).sum().sum()}")
+        print(f"  调控关系密度: {(GRN_df == 1).sum().sum() / (n_genes * n_genes) * 100:.4f}%")
+
+    # ==============================
+    # 5. 最终统计
+    # ==============================
+    print(f"\n{'='*60}")
+    print("所有GRN构建完成！")
+    print(f"{'='*60}")
+    print(f"输出目录: {subdata_path}")
+    print("生成的文件:")
+    print("  - RegNetwork_B_test.txt")
+    print("  - DoRothEA_B_test.txt")
+    print("  - KEGG_B_test.txt")
+    print("  - TRRUST_B_test.txt")
+
+# ==============================
 
 data_path = "/home/zh/zhangheng_file/multi_timeseires_data/open-problems-multimodal"
 temp_path = "processed_data/"
 save_path = "data/"
-# read_atec_peak(data_path, temp_path)
-# atac_peak2genename(temp_path)
-# read_mrna_name(data_path, temp_path)
-# mrna_name_convert(temp_path)
-# processing_data_byrow(data_path, temp_path)
+read_atec_peak(data_path, temp_path)
+atac_peak2genename(temp_path)
+read_mrna_name(data_path, temp_path)
+mrna_name_convert(temp_path)
+processing_data_byrow(data_path, temp_path)
 processing_data_bycol(temp_path)
-# npz2mat(temp_path, save_path)
+align_atac_mrna(data_path, temp_path)
+npz2mat(temp_path, save_path)
+build_label_from_databases(save_path)

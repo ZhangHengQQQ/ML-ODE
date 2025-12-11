@@ -53,7 +53,7 @@ kkt_B = zeros(1, max_iter);
 fval = zeros(1, max_iter);
 err_B_ij = zeros(1, max_iter);
 err_B = zeros(1, max_iter);
-kkt_B_ij = zeros(1,max_iter);
+kkt_B_ij = zeros(num_nodes, max_iter);
 for iter = 1:max_iter
     %% update B
     old_B_ij = B_ij;
@@ -62,15 +62,15 @@ for iter = 1:max_iter
     %% update B_ij
     fval_j = zeros(1,num_nodes);
     for obj_idx = 1:num_nodes
-        [~, fval_j(obj_idx), B_ij{obj_idx}, kkt_B_ij(iter)] = update_B_j(X, lambda, obj_idx,...
-            obj_num_basis, num_nodes, num_dim, B_ij{obj_idx}, B, D, fidx);
+        [~, fval_j(obj_idx), B_ij{obj_idx}, kkt_B_ij(obj_idx, iter)] = update_B_j(X, lambda, obj_idx,...
+            obj_num_basis, num_nodes, num_dim, B_ij{obj_idx}, B, D, fidx, 10);
     end
     fval(iter) = sum(fval_j);
     err_B_ij(iter) = norm(cell2mat(B_ij)-cell2mat(old_B_ij), 'fro');
     err_B(iter) = norm(old_B' * old_B - B' * B, 'fro');
     fprintf(['#nodes = %d; iter = %d; obj = %0.4f; KKT viol of B = %0.4f; KKT viol of B_ij = %0.4f; ' ...
-        'B_ij^{t+1}-B_ij^t = %0.4f; B_ij^{t+1}-B_ij^t = %0.4f\n'], ...
-        num_nodes, iter, fval(iter), kkt_B(iter), kkt_B_ij(iter), err_B_ij(iter), err_B(iter));
+        'B_ij^{t+1}-B_ij^t = %0.4f; B^{t+1}-B^t = %0.4f\n'], ...
+        num_nodes, iter, fval(iter), kkt_B(iter), mean(kkt_B_ij(:,iter)), err_B_ij(iter), err_B(iter));
 
 end
 end
