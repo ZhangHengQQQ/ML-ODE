@@ -15,7 +15,7 @@ function generate_simulation_data(num_basis, num_samples, num_nodes, edge_densit
 % basis_type = "fourier"; % Type of basis functions: fourier or legendre
 %% Parameter Format Validation
 arguments
-    num_basis        (1,:) double {mustBeInteger,mustBePositive}              = [3, 3]
+    num_basis        (1,:) double {mustBeInteger,mustBePositive}              = [3, 5]
     num_samples      (1,1) double {mustBeInteger,mustBePositive}              = 100
     num_nodes        (1,1) double {mustBeInteger,mustBePositive}              = 10
     edge_density     (1,1) double {mustBeGreaterThanOrEqual(edge_density,0),...

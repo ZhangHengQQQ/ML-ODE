@@ -333,7 +333,7 @@ def npz2mat(temp_path, save_path):
     var_list2 = np.array(var_list2)
 
     th = 1
-    k = 1000
+    k = 5000
 
     zeros_idx1 = (norm_list1 > th).nonzero()[0]
     zeros_idx2 = (norm_list2 > th).nonzero()[0]
@@ -345,14 +345,115 @@ def npz2mat(temp_path, save_path):
 
     inter = np.intersect1d(inter_var, inter_norm)
 
-    RNA_ATAC_data_time = RNA_ATAC_data_time[:, inter, :, :]
     gene_name_nd = np.array(gene_name)[inter]
+    for sci in range(1000):
+        rng = np.random.default_rng(seed=42)  # seed 可选：保证可复现
+        idx_gen = rng.integers(low=10, high=21, size=5)  # [10, 21) => 10~20
+        valid_pairs_list = search_from_databases(gene_name_nd[idx_gen])
+        print(sum(valid_pairs_list))
+
+    RNA_ATAC_data_time = RNA_ATAC_data_time[:, inter, :, :]
+
     gene_name_df = pd.DataFrame({'gene_name': gene_name_nd})
     gene_name_df.to_csv(save_path+'gene_name.csv', index=False)
     print(f'正在保存细胞类型{cell_type}')
     savemat(save_path + f"/RNA_ATAC_{cell_type}_real_data.mat", {"RNA_ATAC_data_time": RNA_ATAC_data_time,
                                                                  "gene_name": gene_name_nd, "time": days},
                                                                  )
+
+
+def search_from_databases(gene_name):
+    databases = {
+        'RegNetwork': {
+            'path': 'grn_databases/RegNetwork 2025.txt',
+            'sep': '\t',
+            'has_header': True,
+            'tf_col': 0,      # 调控子列
+            'target_col': 2   # 被调控基因列
+        },
+        'DoRothEA': {
+            'path': 'grn_databases/DoRothEA/DoRothEA.csv',
+            'sep': ',',
+            'has_header': True,
+            'tf_col': 1,
+            'target_col': 2
+        },
+        'KEGG': {
+            'path': 'grn_databases/kegg/KEGG_human_network_2022.csv',
+            'sep': ',',
+            'has_header': True,
+            'tf_col': 1,
+            'target_col': 3
+        },
+        'TRRUST': {
+            'path': 'grn_databases/TRRUST/trrust_rawdata.human.tsv',
+            'sep': '\t',
+            'has_header': False,
+            'tf_col': 0,
+            'target_col': 1
+        }
+    }
+
+    # output_dir = 'real_data/data'
+    # os.makedirs(output_dir, exist_ok=True)
+
+    # ==============================
+    # 1. 读取 subdata.txt 获取基因列表
+    # ==============================
+    # print("正在读取 gene_name.txt ...")
+    # subdata_df = pd.read_csv(subdata_path+'gene_name.csv', sep=',', index_col=0)
+    # genes = subdata_df.index.tolist()  # 行名 = 基因列表
+    genes = gene_name.to_list()
+    n_genes = len(genes)
+
+    print(f"从 subdata.txt 读取到 {n_genes} 个基因")
+    print(f"前10个基因: {genes[:10]}")
+
+    # 创建基因索引字典（便于快速查找）
+    gene_to_idx = {gene: idx for idx, gene in enumerate(genes)}
+
+    # ==============================
+    # 2. 处理每个数据库，构建GRN
+    # ==============================
+    valid_pairs_list = []
+    for db_name, db_config in databases.items():
+        print(f"\n{'='*60}")
+        print(f"正在处理 {db_name} 数据库...")
+        print(f"{'='*60}")
+
+        # 读取数据库文件
+        try:
+            if db_config['has_header']:
+                db_df = pd.read_csv(db_config['path'], sep=db_config['sep'])
+            else:
+                db_df = pd.read_csv(db_config['path'], sep=db_config['sep'], header=None)
+
+            print(f"✓ 读取成功，共 {len(db_df)} 条调控关系")
+        except Exception as e:
+            print(f"✗ 读取失败: {e}")
+            continue
+
+        # 提取调控关系：(调控子, 被调控基因)
+        tf_col = db_config['tf_col']
+        target_col = db_config['target_col']
+
+        tfs = db_df.iloc[:, tf_col].astype(str).str.upper()
+        targets = db_df.iloc[:, target_col].astype(str).str.upper()
+
+        regulatory_pairs = set(zip(tfs, targets))
+        print(f"提取到 {len(regulatory_pairs)} 条调控关系")
+
+        # 过滤：只保留两端都在基因列表中的调控关系
+        gene_set = set(g.upper() for g in genes)
+        valid_pairs = [
+            (tf, target) for tf, target in regulatory_pairs
+            if tf in gene_set and target in gene_set
+        ]
+
+        print(f"在{db_name}中匹配到 {len(valid_pairs)} 条调控关系")
+        valid_pairs_list.append(valid_pairs)
+    return valid_pairs_list
+
 
 def build_label_from_databases(subdata_path):
     databases = {
@@ -492,12 +593,12 @@ def build_label_from_databases(subdata_path):
 data_path = "/home/zh/zhangheng_file/multi_timeseires_data/open-problems-multimodal"
 temp_path = "processed_data/"
 save_path = "data/"
-read_atec_peak(data_path, temp_path)
-atac_peak2genename(temp_path)
-read_mrna_name(data_path, temp_path)
-mrna_name_convert(temp_path)
-processing_data_byrow(data_path, temp_path)
-processing_data_bycol(temp_path)
-align_atac_mrna(data_path, temp_path)
+# read_atec_peak(data_path, temp_path)
+# atac_peak2genename(temp_path)
+# read_mrna_name(data_path, temp_path)
+# mrna_name_convert(temp_path)
+# processing_data_byrow(data_path, temp_path)
+# processing_data_bycol(temp_path)
+# align_atac_mrna(data_path, temp_path)
 npz2mat(temp_path, save_path)
 build_label_from_databases(save_path)
