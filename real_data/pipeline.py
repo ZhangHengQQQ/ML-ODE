@@ -348,7 +348,7 @@ def npz2mat(temp_path, save_path):
     gene_name_nd = np.array(gene_name)[inter]
     for sci in range(1000):
         rng = np.random.default_rng(seed=42)  # seed 可选：保证可复现
-        idx_gen = rng.integers(low=10, high=21, size=5)  # [10, 21) => 10~20
+        idx_gen = rng.integers(low=10, high=21, size=60)  # [10, 21) => 10~20
         valid_pairs_list = search_from_databases(gene_name_nd[idx_gen])
         print(sum(valid_pairs_list))
 
@@ -403,11 +403,11 @@ def search_from_databases(gene_name):
     # print("正在读取 gene_name.txt ...")
     # subdata_df = pd.read_csv(subdata_path+'gene_name.csv', sep=',', index_col=0)
     # genes = subdata_df.index.tolist()  # 行名 = 基因列表
-    genes = gene_name.to_list()
+    genes = gene_name.tolist()
     n_genes = len(genes)
 
-    print(f"从 subdata.txt 读取到 {n_genes} 个基因")
-    print(f"前10个基因: {genes[:10]}")
+    # print(f"从 subdata.txt 读取到 {n_genes} 个基因")
+    # print(f"前10个基因: {genes[:10]}")
 
     # 创建基因索引字典（便于快速查找）
     gene_to_idx = {gene: idx for idx, gene in enumerate(genes)}
@@ -417,9 +417,9 @@ def search_from_databases(gene_name):
     # ==============================
     valid_pairs_list = []
     for db_name, db_config in databases.items():
-        print(f"\n{'='*60}")
-        print(f"正在处理 {db_name} 数据库...")
-        print(f"{'='*60}")
+        # print(f"\n{'='*60}")
+        # print(f"正在处理 {db_name} 数据库...")
+        # print(f"{'='*60}")
 
         # 读取数据库文件
         try:
@@ -428,9 +428,9 @@ def search_from_databases(gene_name):
             else:
                 db_df = pd.read_csv(db_config['path'], sep=db_config['sep'], header=None)
 
-            print(f"✓ 读取成功，共 {len(db_df)} 条调控关系")
+            # print(f"✓ 读取成功，共 {len(db_df)} 条调控关系")
         except Exception as e:
-            print(f"✗ 读取失败: {e}")
+            # print(f"✗ 读取失败: {e}")
             continue
 
         # 提取调控关系：(调控子, 被调控基因)
@@ -441,7 +441,7 @@ def search_from_databases(gene_name):
         targets = db_df.iloc[:, target_col].astype(str).str.upper()
 
         regulatory_pairs = set(zip(tfs, targets))
-        print(f"提取到 {len(regulatory_pairs)} 条调控关系")
+        # print(f"提取到 {len(regulatory_pairs)} 条调控关系")
 
         # 过滤：只保留两端都在基因列表中的调控关系
         gene_set = set(g.upper() for g in genes)
@@ -450,8 +450,8 @@ def search_from_databases(gene_name):
             if tf in gene_set and target in gene_set
         ]
 
-        print(f"在{db_name}中匹配到 {len(valid_pairs)} 条调控关系")
-        valid_pairs_list.append(valid_pairs)
+        # print(f"在{db_name}中匹配到 {len(valid_pairs)} 条调控关系")
+        valid_pairs_list.append(len(valid_pairs))
     return valid_pairs_list
 
 
