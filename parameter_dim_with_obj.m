@@ -5,7 +5,7 @@ record_log(mfilename)
 diary on;
 %% Set the necessary parameters
 noise = 0.1; % Set of the noise parameters $\xi$.
-num_samples = 500; % Number of samples
+num_samples = 250; % Number of samples
 num_basis_set = 2:8; % Number of basis functions for each modal
 num_nodes_set = [10,20,30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2

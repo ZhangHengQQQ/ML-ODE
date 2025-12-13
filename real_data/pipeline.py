@@ -348,7 +348,7 @@ def npz2mat(temp_path, save_path):
     gene_name_nd = np.array(gene_name)[inter]
     for sci in range(1000):
         rng = np.random.default_rng(seed=42)  # seed 可选：保证可复现
-        idx_gen = rng.integers(low=10, high=21, size=60)  # [10, 21) => 10~20
+        idx_gen = rng.integers(low=1, high=1000, size=60)  # [10, 21) => 10~20
         valid_pairs_list = search_from_databases(gene_name_nd[idx_gen])
         print(sum(valid_pairs_list))
 
