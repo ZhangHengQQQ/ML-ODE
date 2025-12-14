@@ -75,7 +75,7 @@ for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     X_num_set{sam_idx} = X(1:num_sam, :);
 end
-for sam_idx = 1:length(samples_set)
+parfor sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     %% Solving
     estimatedN = ones(num_nodes);

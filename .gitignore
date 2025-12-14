@@ -22,5 +22,5 @@ real_data/result/*
 *.pkl
 *.log
 
-log
+log/*
 !log/README.md

@@ -346,11 +346,14 @@ def npz2mat(temp_path, save_path):
     inter = np.intersect1d(inter_var, inter_norm)
 
     gene_name_nd = np.array(gene_name)[inter]
-    for sci in range(1000):
-        rng = np.random.default_rng(seed=42)  # seed 可选：保证可复现
-        idx_gen = rng.integers(low=1, high=1000, size=60)  # [10, 21) => 10~20
-        valid_pairs_list = search_from_databases(gene_name_nd[idx_gen])
-        print(sum(valid_pairs_list))
+    pairs_list_all = search_from_databases(gene_name_nd)
+    print(pairs_list_all)
+    # for sci in range(1000):
+    #     rng = np.random.default_rng(seed=42)  # seed 可选：保证可复现
+    #     idx_gen = rng.integers(low=1, high=1000, size=60)  # [10, 21) => 10~20
+    #     valid_pairs_list = search_from_databases(gene_name_nd[idx_gen])
+    #     # print(sum(valid_pairs_list))
+    #     print(valid_pairs_list)
 
     RNA_ATAC_data_time = RNA_ATAC_data_time[:, inter, :, :]
 
@@ -601,4 +604,4 @@ save_path = "data/"
 # processing_data_bycol(temp_path)
 # align_atac_mrna(data_path, temp_path)
 npz2mat(temp_path, save_path)
-build_label_from_databases(save_path)
+# build_label_from_databases(save_path)
