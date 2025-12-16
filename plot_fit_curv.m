@@ -24,7 +24,13 @@ num_M = 2;
 % R = [15,53,26,35];
 % R = [15,57,26,35];
 % R = [15,58,26,35];
-R = [15,58,61,35];
+% R = [15,58,61,35];
+R = 1:4;
+gene_name_set = ["PDAP1", "SNRPB", "ZNF730", "DDOST"];
+for i =1:length(R)
+    R(i) = find(gene_name==gene_name_set(i));
+end
+% R=[2, 4, 22,7];
 sample_idx = 12;
 gene_name_set = gene_name(R);
 Marker_set = {"hexagram", "diamond", "square", "pentagram"};

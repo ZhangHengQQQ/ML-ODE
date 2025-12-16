@@ -24,3 +24,5 @@ real_data/result/*
 
 log/*
 !log/README.md
+
+.pybiomart.sqlite

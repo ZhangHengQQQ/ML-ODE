@@ -296,6 +296,7 @@ def npz2mat(temp_path, save_path):
 
     gene_name = list(gene_name_s[0])
     gene_name = list(map(str, gene_name))
+    gene_name = [gene.upper() for gene in gene_name]
     # RNA_ATAC_data_time是一个四阶张量，第0个方向是样本，第1个方向是基因，第2个方向是时间，第3个方向是模态
     RNA_ATAC_data_time = np.empty((num_sample, len(gene_name), len(days), 2))
 
@@ -333,7 +334,7 @@ def npz2mat(temp_path, save_path):
     var_list2 = np.array(var_list2)
 
     th = 1
-    k = 5000
+    k = 2700
 
     zeros_idx1 = (norm_list1 > th).nonzero()[0]
     zeros_idx2 = (norm_list2 > th).nonzero()[0]
@@ -346,8 +347,14 @@ def npz2mat(temp_path, save_path):
     inter = np.intersect1d(inter_var, inter_norm)
 
     gene_name_nd = np.array(gene_name)[inter]
-    pairs_list_all = search_from_databases(gene_name_nd)
-    print(pairs_list_all)
+    pairs_list_all, pairs_gene_list = search_from_databases(gene_name_nd)
+    # print(pairs_list_all)
+    pairs_gene_list = pairs_gene_list + ['PDAP1', 'SNRPB', 'ZNF730', 'DDOST']
+    selected_gene_name = list(set(pairs_gene_list))
+    print(len(selected_gene_name))
+    selected_inter = [gene_name.index(gene) for gene in selected_gene_name]
+
+
     # for sci in range(1000):
     #     rng = np.random.default_rng(seed=42)  # seed 可选：保证可复现
     #     idx_gen = rng.integers(low=1, high=1000, size=60)  # [10, 21) => 10~20
@@ -355,15 +362,14 @@ def npz2mat(temp_path, save_path):
     #     # print(sum(valid_pairs_list))
     #     print(valid_pairs_list)
 
-    RNA_ATAC_data_time = RNA_ATAC_data_time[:, inter, :, :]
+    RNA_ATAC_data_time = RNA_ATAC_data_time[:, selected_inter, :, :]
 
-    gene_name_df = pd.DataFrame({'gene_name': gene_name_nd})
+    gene_name_df = pd.DataFrame({'gene_name': selected_gene_name})
     gene_name_df.to_csv(save_path+'gene_name.csv', index=False)
     print(f'正在保存细胞类型{cell_type}')
     savemat(save_path + f"/RNA_ATAC_{cell_type}_real_data.mat", {"RNA_ATAC_data_time": RNA_ATAC_data_time,
-                                                                 "gene_name": gene_name_nd, "time": days},
+                                                                 "gene_name": selected_gene_name, "time": days},
                                                                  )
-
 
 def search_from_databases(gene_name):
     databases = {
@@ -419,6 +425,7 @@ def search_from_databases(gene_name):
     # 2. 处理每个数据库，构建GRN
     # ==============================
     valid_pairs_list = []
+    pairs_gene_list = []
     for db_name, db_config in databases.items():
         # print(f"\n{'='*60}")
         # print(f"正在处理 {db_name} 数据库...")
@@ -452,10 +459,16 @@ def search_from_databases(gene_name):
             (tf, target) for tf, target in regulatory_pairs
             if tf in gene_set and target in gene_set
         ]
+        for tf, target in regulatory_pairs:
+            if tf in gene_set and target in gene_set:
+                pairs_gene_list.append(tf)
+                pairs_gene_list.append(target)
+
+
 
         # print(f"在{db_name}中匹配到 {len(valid_pairs)} 条调控关系")
-        valid_pairs_list.append(len(valid_pairs))
-    return valid_pairs_list
+        valid_pairs_list.append(valid_pairs)
+    return valid_pairs_list, pairs_gene_list
 
 
 def build_label_from_databases(subdata_path):
@@ -604,4 +617,4 @@ save_path = "data/"
 # processing_data_bycol(temp_path)
 # align_atac_mrna(data_path, temp_path)
 npz2mat(temp_path, save_path)
-# build_label_from_databases(save_path)
+build_label_from_databases(save_path)

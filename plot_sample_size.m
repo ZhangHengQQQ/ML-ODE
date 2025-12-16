@@ -25,8 +25,8 @@ for j= 1:length(num_nodes_set)
     auc_val = cell2mat(AUC');
     auc_mean = mean(auc_val);
     auc_std = std(auc_val);
-    h_plot(j) = plot(samples_set, auc_mean,  'Color', color_set{j}, 'MarkerSize',6,...
-        'Marker',marker_set{j}, LineWidth=1.5);
+    h_plot(j) = plot(samples_set, auc_mean,  'Color', color_set{j}, 'MarkerSize',8,...
+        'Marker',marker_set{j}, LineWidth=2);
     fill([samples_set fliplr(samples_set)], [auc_mean+auc_std fliplr(auc_mean-auc_std)], ...
         color_set{j}, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
 

@@ -14,11 +14,12 @@ time = double(time);
 times =  2 * (time - min(time)) / (max(time) - min(time)) - 1;
 %% parameter
 num_basis = [4, 4];
-obj_num_basis = 4; 
-lambda = 0.5;
-max_iter = 2000;
+obj_num_basis = 3;
+lambda = 1;
+max_iter = 3000;
+sub_max_iter = 10;
 basis_type = "legendre"; % fourier or legendre
-[num_samples, num_nodes, ~, num_omics] = size(time_series_data); 
+[num_samples, num_nodes, ~, num_omics] = size(time_series_data);
 num_dim = prod(num_basis);
 str = num2str([num_basis, obj_num_basis]); str = str(~isspace(str));
 %%
@@ -46,18 +47,22 @@ for iter = 1:max_iter
     fval_j = zeros(1,num_nodes);
     parfor obj_idx = 1:num_nodes
         [~, fval_j(obj_idx), B_ij{obj_idx}, kkt_B_ij(obj_idx, iter)] = update_B_j(X, lambda, obj_idx,...
-            obj_num_basis, num_nodes, num_dim, B_ij{obj_idx}, B, D, fidx, 1);
+            obj_num_basis, num_nodes, num_dim, B_ij{obj_idx}, B, D, fidx, sub_max_iter);
     end
     fval(iter) = sum(fval_j);
     err_B_ij(iter) = norm(cell2mat(B_ij)-cell2mat(old_B_ij), 'fro');
     err_B(iter) = norm(old_B' * old_B - B' * B, 'fro');
-    fprintf(['#num_nodes = %d; iter = %d; obj = %0.4f; KKT viol of B = %0.4f; KKT viol of B_ij = %0.4f; ' ...
-        'B_ij^{t+1}-B_ij^t = %0.4f; B^{t+1}-B^t = %0.4f\n'], ...
-        num_nodes, iter, fval(iter), kkt_B(iter), mean(kkt_B_ij(:, iter)), err_B_ij(iter), err_B(iter));
-    if err_B_ij(iter)<0.0001 
-        break
+    if iter>1
+        xdf = abs(fval(iter)-fval(iter-1))/fval(iter);
+        fprintf(['#num_nodes = %d; iter = %d; obj = %0.4f; obj^{t+1}-obj^t=%0.4f; ' ...
+            'KKT viol of B = %0.4f; KKT viol of B_ij = %0.4f; ' ...
+            'B_ij^{t+1}-B_ij^t = %0.4f; B^{t+1}-B^t = %0.4f\n'], ...
+            num_nodes, iter, fval(iter), xdf, ...
+            kkt_B(iter), mean(kkt_B_ij(:, iter)), err_B_ij(iter), err_B(iter));
+        if err_B_ij(iter)<0.00001 || xdf< 0.00001
+            break
+        end
     end
-
 end
 RNet = zeros(1,num_nodes);
 for obj_idx = 1:num_nodes
@@ -66,7 +71,9 @@ for obj_idx = 1:num_nodes
         RNet(obj_idx, idx(i)) = norm(B_ij{obj_idx}(:,fidx(i)), 'fro');
     end
 end
-save_path = sprintf('real_data/result/real_data_result_nodes_%d_samples_%d_lambda_%0.1f_num_basis_%s_basis_type_%s.mat',...
-    num_nodes, num_samples, lambda, str, basis_type);
+[ACC, F1, FPR, TPR, AUC] = real_data_performance(RNet);
+disp(AUC)
+save_path = sprintf('real_data/result/real_data_result_nodes_%d_samples_%d_lambda_%0.1f_num_basis_%s_basis_type_%s_sub_max_iter%d.mat',...
+    num_nodes, num_samples, lambda, str, basis_type, sub_max_iter);
 save(save_path)
 diary off;
