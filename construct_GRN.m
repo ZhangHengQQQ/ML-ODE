@@ -63,16 +63,20 @@ for iter = 1:max_iter
             break
         end
     end
-end
-RNet = zeros(1,num_nodes);
-for obj_idx = 1:num_nodes
-    idx = 1:num_nodes; idx(obj_idx) = [];
-    for i = 1:num_nodes-1
-        RNet(obj_idx, idx(i)) = norm(B_ij{obj_idx}(:,fidx(i)), 'fro');
+    %% 
+    if mod(iter, 10)==0
+        RNet = zeros(1,num_nodes);
+        for obj_idx = 1:num_nodes
+            idx = 1:num_nodes; idx(obj_idx) = [];
+            for i = 1:num_nodes-1
+                RNet(obj_idx, idx(i)) = norm(B_ij{obj_idx}(:,fidx(i)), 'fro');
+            end
+        end
+        [ACC, F1, FPR, TPR, AUC] = real_data_performance(RNet);
+        disp(AUC)
     end
 end
-[ACC, F1, FPR, TPR, AUC] = real_data_performance(RNet);
-disp(AUC)
+
 save_path = sprintf('real_data/result/real_data_result_nodes_%d_samples_%d_lambda_%0.1f_num_basis_%s_basis_type_%s_sub_max_iter%d.mat',...
     num_nodes, num_samples, lambda, str, basis_type, sub_max_iter);
 save(save_path)
