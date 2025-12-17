@@ -177,9 +177,10 @@ classification_result <- function(true_labels, predicted_scores) {
 }
 
 
-SCODE <- function(X, pseudotime){
+SCODE <- function(X, pseudotime) {
+  set.seed(2026)
   maxite <- 1000
-  maxB <- 2.0
+  maxB <- 1.0
   minB <- -10.0
   # system(paste("mkdir", dir, sep=" "))
   # X <- as.matrix(read.table(fdata, sep="\t"))
@@ -242,8 +243,7 @@ SCODE <- function(X, pseudotime){
     # }
 
     A <- t(Z)
-    lambda <- 1e-3
-
+    lambda <- 1
     for (i in seq_len(tfnum)) {
       y <- as.numeric(X[i, ])
       beta <- solve(t(A) %*% A + lambda * diag(ncol(A)), t(A) %*% y)

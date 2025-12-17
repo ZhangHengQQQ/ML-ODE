@@ -1,6 +1,8 @@
 % This code is used to explore the effect of edge density for model performance.
 clear
-addpath('function/')
+addpath('function')
+addpath('function/fda/')
+addpath('function/tensor_toolbox/')
 %% Set the necessary parameters
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 500; % Number of samples

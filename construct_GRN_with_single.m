@@ -13,9 +13,9 @@ time_series_data = RNA_ATAC_data_time;
 time = double(time);
 times =  2 * (time - min(time)) / (max(time) - min(time)) - 1;
 %% parameter
-num_basis = [3, 3];
-lambda = 0.01;
-max_iter = 3000;
+num_basis = [4, 4];
+lambda = 2;
+max_iter = 2000;
 basis_type = "legendre"; % fourier or legendre
 [num_samples, num_nodes, ~, num_omics] = size(time_series_data);
 str = num2str(num_basis); str = str(~isspace(str));
@@ -56,7 +56,7 @@ end
 B_ij = init_B_ij;
 parfor obj_idx = 1:num_nodes
     fprintf('.')
-    [~, ~, B_ij{obj_idx}]...
+    [~, B_ij{obj_idx}]...
         = generateN_single(X, lambda, obj_idx, obj_num_basis, ...
         num_nodes, num_dim, init_B_ij{obj_idx}, B, D, fidx, max_iter);
 end
@@ -72,7 +72,7 @@ end
 
 end
 %%
-function [RNet, fval, B_ij] = generateN_single(X, lambda, obj_idx, ...
+function [fval, B_ij] = generateN_single(X, lambda, obj_idx, ...
     obj_num_basis, num_nodes, num_dim, B_ij, B, D, fidx, max_iter)
 X_obj = X(:, fidx(obj_idx))';
 X(:, fidx(obj_idx)) = [];
@@ -121,11 +121,6 @@ for ite = 1:max_iter
         break
     end
 
-end
-idx = 1:num_nodes; idx(obj_idx) = [];
-RNet = zeros(1,num_nodes);
-for i = 1:num_nodes-1
-    RNet(idx(i)) = norm(B_ij(:,fidx(i)), 'fro');
 end
 end
 

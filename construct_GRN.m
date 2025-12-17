@@ -13,10 +13,10 @@ time_series_data = RNA_ATAC_data_time;
 time = double(time);
 times =  2 * (time - min(time)) / (max(time) - min(time)) - 1;
 %% parameter
-num_basis = [4, 4];
-obj_num_basis = 3;
-lambda = 1;
-max_iter = 3000;
+num_basis = [3, 2];
+obj_num_basis = 2;
+lambda = 0.1;
+max_iter = 2000;
 sub_max_iter = 10;
 basis_type = "legendre"; % fourier or legendre
 [num_samples, num_nodes, ~, num_omics] = size(time_series_data);
@@ -64,7 +64,7 @@ for iter = 1:max_iter
         end
     end
     %% 
-    if mod(iter, 10)==0
+    if mod(iter, 100)==0
         RNet = zeros(1,num_nodes);
         for obj_idx = 1:num_nodes
             idx = 1:num_nodes; idx(obj_idx) = [];

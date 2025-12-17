@@ -1,7 +1,9 @@
 %%
 % This script is used to verify the effect of the value of the parameter $\lambda$ on the performance of the model.
 clear
-addpath('function/')
+addpath('function')
+addpath('function/fda/')
+addpath('function/tensor_toolbox/')
 %% Set the necessary parameters
 lambda_set = [0.00001,0.0001,0.001,0.01,0.1,1,10,100,1000, 10000]; % Setting the candidate set for lambda
 noise = 0.1; % Noise coefficient $\xi$

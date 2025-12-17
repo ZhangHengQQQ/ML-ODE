@@ -1,6 +1,8 @@
 % This code is used to explore the effect of noise parameters $\xi$ model performance.
 clear
-addpath('function/')
+addpath('function')
+addpath('function/fda/')
+addpath('function/tensor_toolbox/')
 record_log(mfilename)
 diary on;
 %% Set the necessary parameters

@@ -2,7 +2,9 @@
 % This script is used to explore the effect of modality number on model performance
 %%
 clear
-addpath('function/')
+addpath('function')
+addpath('function/fda/')
+addpath('function/tensor_toolbox/')
 record_log(mfilename)
 diary on;
 % 获取当前可用的核心数
@@ -13,9 +15,9 @@ diary on;
 samples_set = 50:50:30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 30000; % Number of samples
-% num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
 % num_basis_set = {[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
-num_basis_set = {[3]}; % Number of basis functions for each modal
+% num_basis_set = {[3]}; % Number of basis functions for each modal
 
 num_nodes = 10; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2

@@ -2,7 +2,9 @@
 % This script is used to explore the effect of sample size on model performance
 %%
 clear
-addpath('function/')
+addpath('function')
+addpath('function/fda/')
+addpath('function/tensor_toolbox/')
 record_log(mfilename)
 diary on;
 %% Set the necessary parameters

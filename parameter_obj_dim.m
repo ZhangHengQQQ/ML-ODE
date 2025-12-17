@@ -1,6 +1,8 @@
 % This code is used to explore the effect of basis number on model performance.
 clear
-addpath('function/')
+addpath('function')
+addpath('function/fda/')
+addpath('function/tensor_toolbox/')
 %% Set the necessary parameters
 noise = 0.1; % Set of the noise parameters $\xi$.
 num_samples = 500; % Number of samples

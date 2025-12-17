@@ -1,6 +1,6 @@
 clear
-load('result/constructing_graph_result.mat')
-data = RR;
+load('real_data/result/real_data_result_nodes_64_samples_500_lambda_10.0_num_basis_444_basis_type_legendre.mat')
+data = RNet;
 
 gene_name = string(gene_name);
 data(data<0.4) = 0;
@@ -9,7 +9,7 @@ data(node_idx, :) = [];
 data(:, node_idx) = [];
 gene_name(node_idx) = [];
 gene_name = strtrim(gene_name);
-writematrix(gene_name, 'gene_name.csv');
+% writematrix(gene_name, 'gene_name.csv');
 G = digraph(data, gene_name);
 nodeDegrees = outdegree(G)+indegree(G);
 % plot(G)

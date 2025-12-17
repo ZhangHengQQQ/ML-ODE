@@ -36,7 +36,7 @@ if strcmp(basis_type, 'fourier')
 end
 %%
 % addpath('function/fda/')
-addpath('function/')
+% addpath('function/')
 %% Generating a simulation network
 str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
 num_dim = prod(num_basis);
