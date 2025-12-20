@@ -31,7 +31,7 @@ for node_idx = 1:length(num_nodes_set)
     TPR = cell(1,num_ci);
     for ci = 1:num_ci
         %% load data
-        load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%0.f_num_basis_%s_basis_type_%s_repet_%d.mat",...
+        load_path = sprintf("simulation_data/synth_data_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s_repet_%d.mat",...
             num_nodes, num_samples, edge_density, noise, str, basis_type, ci);
         if isfile(load_path)
             load(load_path, "X_solution", "B_ij", "B", "time_series_data", "S", "D", "X", "times", "basis_type")

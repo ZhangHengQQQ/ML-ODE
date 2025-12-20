@@ -71,12 +71,12 @@ SAODE <- function(data.all.note, time.grad=seq(0,1,length.out = nrow(data.all.no
 }
 
 
-real_data_performance <- function(RNet, data_dir = "real_data/data") {
+real_data_performance <- function(RNet, cell_type, data_dir = "real_data/data") {
   label_name <- c(
-    "label_DoRothEA.csv",
-    "label_KEGG.csv",
-    "label_RegNetwork.csv",
-    "label_TRRUST.csv"
+    "label_DoRothEA",
+    "label_KEGG",
+    "label_RegNetwork",
+    "label_TRRUST"
   )
   
   label_set <- vector("list", length(label_name))
@@ -87,7 +87,7 @@ real_data_performance <- function(RNet, data_dir = "real_data/data") {
   AUC <- vector("list", length(label_name))
   
   for (i in seq_along(label_name)) {
-    file_path <- file.path(data_dir, label_name[i])
+    file_path <- file.path(data_dir, paste0(label_name[i], "_", cell_type, ".csv"))
     
     # MATLAB: readtable 后取第2:end列作为 label 矩阵；第1列是 index
     T <- read.csv(file_path, check.names = FALSE)

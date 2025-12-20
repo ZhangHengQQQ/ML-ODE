@@ -22,7 +22,7 @@ real_data/result/*
 *.pkl
 *.log
 
-log/*
-!log/README.md
+# log/*
+# !log/README.md
 
 .pybiomart.sqlite

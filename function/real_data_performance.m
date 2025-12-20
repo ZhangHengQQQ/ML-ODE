@@ -1,5 +1,5 @@
-function [ACC, F1, FPR, TPR, AUC] = real_data_performance(RNet)
-label_name = {'label_DoRothEA.csv', 'label_KEGG.csv', 'label_RegNetwork.csv', 'label_TRRUST.csv'};
+function [ACC, F1, FPR, TPR, AUC] = real_data_performance(RNet, cell_type)
+label_name = {'label_DoRothEA', 'label_KEGG', 'label_RegNetwork', 'label_TRRUST'};
 label_set = cell(1, length(label_name));
 ACC = cell(1, length(label_name));
 F1 = cell(1, length(label_name));
@@ -7,7 +7,7 @@ FPR = cell(1, length(label_name));
 TPR = cell(1, length(label_name));
 AUC = cell(1, length(label_name));
 for i = 1:length(label_name)
-    T = readtable(['real_data/data/', label_name{i}]);
+    T = readtable(['real_data/data/', label_name{i}, '_', cell_type]);
     headers = T.Properties.VariableNames(2:end);
     index = T{:,1};
     label_set{i} = T{:,2:end};

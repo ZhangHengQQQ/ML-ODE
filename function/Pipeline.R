@@ -1559,7 +1559,7 @@ ssanovafit <- function(data,method=c("v","m","u"),alpha=1.4,xfit=NULL)
 ### SCAD-based variable selection for linear ODE model ###
 
 secstep <- function(curv,tt.grid,input=FALSE,augment=FALSE,augment.size=10*length(tt.grid),lambda=c(0.0001,0.05,0.0001),
-    betaint=rep(0,ncol(curv)),a=3.7,eps=1e-5,select.method="BIC",weight=c(NULL,"trunc","sin"))
+    betaint=rep(0,ncol(curv)),a=3.7,eps=1e-3,select.method="BIC",weight=c(NULL,"trunc","sin"))
 # SCAD-based variable selection for linear ODE model (main function)
 ####INPUT####
 # curv: n-by-p matrix, mean curves for each module, p is the number of modules

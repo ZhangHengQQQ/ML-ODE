@@ -35,6 +35,34 @@ def read_atec_peak(data_path, temp_path):
     atac_bed.to_csv(temp_path + '/atac_peaks.bed', sep='\t', header=False, index=False)
 
 # -------------------------------------------------
+def download_gtf_file():
+    from pathlib import Path
+    import urllib.request
+    import gzip
+    import shutil
+    # ===== 参数 =====
+    url = (
+        "https://ftp.ebi.ac.uk/pub/databases/gencode/"
+        "Gencode_human/release_43/"
+        "gencode.v43.basic.annotation.gtf.gz"
+    )
+    gz_path = Path("gencode.v43.basic.annotation.gtf.gz")
+    gtf_path = Path("gencode.v43.basic.annotation.gtf")
+    # ===== 1. 下载 =====
+    if not gz_path.exists():
+        print(f"Downloading {gz_path.name} ...")
+        urllib.request.urlretrieve(url, gz_path)
+    else:
+        print(f"{gz_path.name} already exists, skip download.")
+    # ===== 2. 解压 =====
+    if not gtf_path.exists():
+        print(f"Unzipping to {gtf_path.name} ...")
+        with gzip.open(gz_path, "rb") as f_in, open(gtf_path, "wb") as f_out:
+            shutil.copyfileobj(f_in, f_out)
+    else:
+        print(f"{gtf_path.name} already exists, skip unzip.")
+    print("All done.")
+
 def atac_peak2genename(temp_path):
     # 将ATAC peak转换为基因名称
     # 将ATAC peak转换为基因名称
@@ -43,6 +71,7 @@ def atac_peak2genename(temp_path):
     peaksdf = peaks.df
     peaksdf['se'] = peaksdf['Start'].astype(str)+'-'+peaksdf['End'].astype(str)
     # 2) 读 GTF 注释（hg38）
+    download_gtf_file()
     gtf = read_gtf("gencode.v43.basic.annotation.gtf")  # 你需要自己准备hg38 gtf
     gtf_row_gene = gtf.filter(gtf["feature"] == "gene")
     genes = gtf_row_gene[["seqname","start","end","gene_id","gene_name"]]
@@ -276,8 +305,7 @@ def align_atac_mrna(data_path, temp_path):
                      RNA_ATAC_data=RNA_ATAC_data, RNA_ATAC_cell_id=cell_ids_cell_type,
                      gene_name=inter_gene_name)
 
-def npz2mat(temp_path, save_path):
-    cell_type = 'HSC'
+def npz2mat(temp_path, save_path, cell_type = 'HSC'):
     num_sample = 500
     days = [2, 3, 4, 7]
     gene_name_s = []
@@ -365,7 +393,7 @@ def npz2mat(temp_path, save_path):
     RNA_ATAC_data_time = RNA_ATAC_data_time[:, selected_inter, :, :]
 
     gene_name_df = pd.DataFrame({'gene_name': selected_gene_name})
-    gene_name_df.to_csv(save_path+'gene_name.csv', index=False)
+    gene_name_df.to_csv(save_path+f'gene_name_{cell_type}.csv', index=False)
     print(f'正在保存细胞类型{cell_type}')
     savemat(save_path + f"/RNA_ATAC_{cell_type}_real_data.mat", {"RNA_ATAC_data_time": RNA_ATAC_data_time,
                                                                  "gene_name": selected_gene_name, "time": days},
@@ -471,7 +499,7 @@ def search_from_databases(gene_name):
     return valid_pairs_list, pairs_gene_list
 
 
-def build_label_from_databases(subdata_path):
+def build_label_from_databases(subdata_path, cell_type='HSC'):
     databases = {
         'RegNetwork': {
             'path': 'grn_databases/RegNetwork 2025.txt',
@@ -510,7 +538,7 @@ def build_label_from_databases(subdata_path):
     # 1. 读取 subdata.txt 获取基因列表
     # ==============================
     print("正在读取 gene_name.txt ...")
-    subdata_df = pd.read_csv(subdata_path+'gene_name.csv', sep=',', index_col=0)
+    subdata_df = pd.read_csv(subdata_path+f'gene_name_{cell_type}.csv', sep=',', index_col=0)
     genes = subdata_df.index.tolist()  # 行名 = 基因列表
     n_genes = len(genes)
 
@@ -581,7 +609,7 @@ def build_label_from_databases(subdata_path):
         # ==============================
         # 4. 保存GRN矩阵为 {}_B_test.txt
         # ==============================
-        output_path = os.path.join(subdata_path, f'label_{db_name}.csv')
+        output_path = os.path.join(subdata_path, f'label_{db_name}_{cell_type}.csv')
 
         GRN_df = pd.DataFrame(GRN, index=genes, columns=genes)
         GRN_df.to_csv(output_path, sep=',', index=True, header=True)
@@ -609,6 +637,7 @@ def build_label_from_databases(subdata_path):
 data_path = "/home/zh/zhangheng_file/multi_timeseires_data/open-problems-multimodal"
 temp_path = "processed_data/"
 save_path = "data/"
+cell_type = 'MkP'
 # read_atec_peak(data_path, temp_path)
 # atac_peak2genename(temp_path)
 # read_mrna_name(data_path, temp_path)
@@ -616,5 +645,5 @@ save_path = "data/"
 # processing_data_byrow(data_path, temp_path)
 # processing_data_bycol(temp_path)
 # align_atac_mrna(data_path, temp_path)
-npz2mat(temp_path, save_path)
-build_label_from_databases(save_path)
+npz2mat(temp_path, save_path, cell_type)
+build_label_from_databases(save_path, cell_type)

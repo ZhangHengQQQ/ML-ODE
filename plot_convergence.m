@@ -21,7 +21,7 @@ t.TileSpacing = 'tight';
 t.Padding = 'tight';    
 numiter = max_iter;
 x = 1:numiter;
-LineWidth = 2;
+LineWidth = 2.5;
 FontSize = 22;
 
 nexttile;
@@ -54,11 +54,11 @@ leg = legend('$\|B^{t+1}_j-B^{t}_j\|_F$', 'Interpreter','latex', 'EdgeColor', 'n
 set(gca,'FontName','Times New Roman','FontSize',FontSize,'FontWeight','bold');
 grid on
 
-title(t, 'Numerical Verification of the Convergence of Algorithm 1', ...
-    'FontName','Times New Roman','FontSize',20,'FontWeight','bold'); 
+% title(t, 'Numerical Verification of the Convergence of Algorithm 1', ...
+%     'FontName','Times New Roman','FontSize',20,'FontWeight','bold'); 
 xlabel(t, 'Number of iterations', 'FontName','Times New Roman','FontSize',20,'FontWeight','bold')
 
 
-set(gcf,'Units','inches', 'Position',[1 1 17 3]);
+set(gcf,'Units','inches', 'Position',[1 1 17 2.7]);
 exportgraphics(gcf, 'figure/figure_convergence.pdf', 'ContentType', 'vector');
 

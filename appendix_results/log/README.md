@@ -1,0 +1,1 @@
+This folder is used to record the logs generated during the execution of the code.
