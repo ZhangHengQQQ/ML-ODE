@@ -21,7 +21,7 @@ t.TileSpacing = 'tight';
 t.Padding = 'tight';    
 numiter = max_iter;
 x = 1:numiter;
-LineWidth = 2;
+LineWidth = 2.5;
 FontSize = 22;
 
 nexttile;

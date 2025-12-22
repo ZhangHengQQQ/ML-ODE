@@ -12,10 +12,10 @@ diary on;
 % 设置并行池，使用所有核心减一
 % parpool(numCores);
 %% Set the necessary parameters
-samples_set = {50:50:30000, 50:50:30000, 50:500:30000, 50:1000:30000}; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = {50:50:30000, 50:50:30000, 50:50:30000, 50:500:30000, 50:1000:30000}; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 40000; % Number of samples
-num_basis_set = {3, [3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+num_basis_set = {[3, 3], [3, 3, 3], [3, 3, 3, 3], [3, 3, 3, 3, 3], [3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
 
 num_nodes = 10; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2

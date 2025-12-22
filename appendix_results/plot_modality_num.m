@@ -36,7 +36,7 @@ end
 
 mean_AUC_all = mean_AUC_all';
 mean_AUC_all(mean_AUC_all<0.5) = 0.5;
-thr = 0.98;   % 阈值
+thr = 0.88;   % 阈值
 % ====== 计算块的尺寸（保证有空隙）======
 % x 方向：相邻模态默认间隔 1
 barW = 0.2;  % 小柱块宽度（<1 就有空隙）
