@@ -8,9 +8,9 @@ addpath('../function/tensor_toolbox/')
 record_log(mfilename)
 diary on;
 %% Set the necessary parameters
-samples_set = 50:50:4000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = 100:100:3000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
-num_samples = 4000; % Number of samples
+num_samples = 3000; % Number of samples
 num_basis = [3, 5, 7]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2

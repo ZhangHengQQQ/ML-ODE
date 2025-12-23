@@ -60,7 +60,6 @@ diary off;
 %%
 function [ACC, F1, FPR, TPR, AUC]...
     = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci)
-addpath('function/')
 num_nodes = size(time_series_data, 2);
 num_dim = prod(num_basis);
 X = eval_representation(time_series_data, basis_type, num_basis, times);

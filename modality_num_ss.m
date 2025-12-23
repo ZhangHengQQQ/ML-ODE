@@ -2,21 +2,20 @@
 % This script is used to explore the effect of modality number on model performance
 %%
 clear
-addpath('function/')
+addpath('function')
+addpath('function/fda/')
+addpath('function/tensor_toolbox/')
 record_log(mfilename)
 diary on;
-% 获取当前可用的核心数
-% numCores = feature('numCores');
-% 设置并行池，使用所有核心减一
-% parpool(numCores);
 %% Set the necessary parameters
-samples_set = 50:500:30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = {[50:50:1000, 1000:1000:30000], [50:50:1000, 1000:1000:30000],...
+    [50:50:2000, 2000:1000:30000], [50:100:5050, 6000:1000:30000],...
+    [50:500:22000, 23000:1000:30000]}; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 30000; % Number of samples
-% num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
 % num_basis_set = {[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
-% num_basis_set = {[3, 3, 3, 3, 3]}; % Number of basis functions for each modal
-num_basis_set = {[3, 3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+% num_basis_set = {[3]}; % Number of basis functions for each modal
 
 num_nodes = 10; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
@@ -47,9 +46,9 @@ for num_basis_idx = 1:length(num_basis_set)
         end
         fprintf('----------------------Number of modality is %d. Repeat for the %d-th time ----------------------\n', length(num_basis), ci)
         [ACC{ci}, F1{ci}, FPR{ci}, TPR{ci}, AUC{ci}]...
-            = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci);
+            = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set{num_basis_idx}, lambda, ci);
     end
-    save_path = sprintf('simulation_result/synth_modality_num_result_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s.mat',...
+    save_path = sprintf('simulation_result/synth_modality_num_ss_result_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s.mat',...
         num_nodes, num_samples, edge_density, noise, str, basis_type);
     % Save the results to folder 'result'.
     save(save_path)
@@ -59,10 +58,8 @@ diary off;
 %%
 function [ACC, F1, FPR, TPR, AUC]...
     = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci)
-addpath('function/')
 num_nodes = size(time_series_data, 2);
 num_dim = prod(num_basis);
-disp('开始估计表征')
 X = eval_representation(time_series_data, basis_type, num_basis, times);
 D = diff_mat(obj_num_basis, basis_type);
 fidx = @(i) (i-1)*num_dim+1:i*num_dim;
@@ -78,7 +75,6 @@ for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     X_num_set{sam_idx} = X(1:num_sam, :);
 end
-fprintf('Starting estimation for different sample sizes...\n')
 for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     %% Solving

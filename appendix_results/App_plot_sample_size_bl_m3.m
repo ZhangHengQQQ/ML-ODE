@@ -2,7 +2,7 @@
 clear
 close all
 %%
-samples_set = 50:50:2000; % Set the number of samples to vary from 50 to 1000 in steps of 50.
+samples_set = 100:100:2000; % Set the number of samples to vary from 50 to 1000 in steps of 50.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 2000; % Number of samples
 num_basis = [3, 4, 5]; % Number of basis functions for each modal
