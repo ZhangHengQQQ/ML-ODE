@@ -32,7 +32,7 @@ for j= 1:length(num_nodes_set)
     fill([noise_set fliplr(noise_set)], [auc_mean+auc_std fliplr(auc_mean-auc_std)], ...
         color_set{j}, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
 end
-legend(h_plot, {'$p=10$','$p=20$','$p=30$'}, 'Interpreter','latex','Location','southwest');
+legend(h_plot, {'$p=10$','$p=20$','$p=30$'}, 'Interpreter','latex');
 % xlim([1,length(noise_set)])
 xlim([noise_set(1),noise_set(end)])
 ylim([0.5,1])

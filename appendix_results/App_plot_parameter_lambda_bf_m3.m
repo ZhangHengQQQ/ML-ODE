@@ -32,7 +32,7 @@ for j= 1:length(num_nodes_set)
         color_set{j}, 'FaceAlpha', 0.1, 'EdgeColor', 'none');
 
 end
-legend(h_plot, {'$p=10$','$p=20$','$p=30$'}, 'Interpreter','latex','Location','southwest');
+legend(h_plot, {'$p=10$','$p=20$','$p=30$'}, 'Interpreter','latex','Location','northeast');
 xlim([1,length(lambda_set)])
 xticks(x)
 xlabel('$\lambda$','Interpreter','latex');
@@ -45,4 +45,4 @@ hold off;
 set(gca, 'FontName','Times New Roman','FontSize',24,'FontWeight','bold');
 
 set(gcf,'Units','inches', 'Position',[1 1 7 5]);
-exportgraphics(gcf, 'figure/App_figure_parameter_lambda.pdf', 'ContentType', 'vector'); 
+exportgraphics(gcf, 'figure/App_figure_parameter_lambda_bf_m3.pdf', 'ContentType', 'vector'); 

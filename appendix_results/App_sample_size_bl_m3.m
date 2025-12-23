@@ -8,7 +8,7 @@ addpath('../function/tensor_toolbox/')
 record_log(mfilename)
 diary on;
 %% Set the necessary parameters
-samples_set = 50:50:3000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = 50:50:2000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 3000; % Number of samples
 num_basis = [3, 4, 5]; % Number of basis functions for each modal

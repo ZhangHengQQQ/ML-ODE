@@ -2,9 +2,9 @@
 clear
 close all
 %%
-samples_set = 50:25:1000; % Set the number of samples to vary from 50 to 1000 in steps of 50.
+samples_set = 50:50:2000; % Set the number of samples to vary from 50 to 1000 in steps of 50.
 noise = 0.1; % Noise coefficient $\xi$
-num_samples = 1000; % Number of samples
+num_samples = 2000; % Number of samples
 num_basis = [3, 4, 5]; % Number of basis functions for each modal
 num_nodes_set = [10, 20, 30]; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
@@ -41,6 +41,6 @@ hold off;
 set(gca,'FontName','Times New Roman','FontSize',24,'FontWeight','bold');
 
 set(gcf,'Units','inches', 'Position',[1 1 7 5]);
-exportgraphics(gcf, 'figure/App_figure_sample_size.pdf', 'ContentType', 'vector'); 
+exportgraphics(gcf, 'figure/App_figure_sample_size_bl_m3.pdf', 'ContentType', 'vector'); 
 
 

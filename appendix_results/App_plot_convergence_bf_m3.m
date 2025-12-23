@@ -10,7 +10,7 @@ num_nodes = 10; % Set the number of variables to 10, 20, 30
 edge_density = 0.1;
 obj_num_basis = 3; % Number of common space basis functions
 basis_type = "fourier"; % fourier or legendre
-lambda = 0.1;
+lambda = 1;
 str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
 save_path = sprintf('simulation_result/synth_convergence_result_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s.mat',...
     num_nodes, num_samples, edge_density, noise, str, basis_type);
