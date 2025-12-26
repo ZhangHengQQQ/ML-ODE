@@ -2,15 +2,19 @@ clear
 close all
 %%
 % samples_set = 50:50:30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
-samples_set_m = {50:50:30000, 50:50:30000, 50:50:30000, 500:500:30000, 1000:1000:30000};
+% samples_set_m = {[50:50:10000, 40000], [50:50:10000, 40000], [50:50:10000, 40000], ...
+%     500:500:40000, 1000:1000:40000};
+samples_set_m = {1000:1000:40000, 1000:1000:40000};
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 40000; % Number of samples
-num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+
+% num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+num_basis_set = {[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; 
 x = 1:length(num_basis_set);
-num_nodes = 10; % Set the number of variables to 10, 20, 30
+num_nodes = 20; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
 obj_num_basis = 3; % Number of common space basis functions
-basis_type = "fourier"; % fourier or legendre
+basis_type = "legendre"; % fourier or legendre
 lambda = 0.1;
 samples_set = 50:50:40000;
 mean_AUC_all = zeros(length(num_basis_set), length(samples_set));

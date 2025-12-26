@@ -2,6 +2,7 @@ library(pROC)
 library(fda)
 library(gglasso)
 library(MASS)
+library(igraph)
 
 SAODE <- function(data.all.note, time.grad=seq(0,1,length.out = nrow(data.all.note)), num_basis1=5, num_basis2=10, lambda=0.01){
   num_node <- ncol(data.all.note)
@@ -278,120 +279,113 @@ SCODE <- function(X, pseudotime) {
 }
 
 
-# 
-# perfromance <- function(Label, graph){
-#   label <- as.vector(Label)
-#   graph <- as.vector(graph)
-#   idx <- diag(dim(Label)[[1]])
-#   idx <- as.vector(idx)
-#   label <- label[idx == 0]
-#   graph <- graph[idx == 0]
-# 
-#   thr <- seq(0, 3, by=0.01)
-#   # accuracy <- matrix(0,1, length(thr))
-#   # precision <- matrix(0,1, length(thr))
-#   # recall <- matrix(0, 1, length(thr))
-#   # f1_score <- matrix(0, 1, length(thr))
-#   # tpr <- matrix(0, 1, length(thr))
-#   # fpr <- matrix(0, 1, length(thr))
-# 
-#   accuracy <- list()
-#   precision <- list()
-#   recall <- list()
-#   f1_score <- list()
-#   tpr <- list()
-#   fpr <- list()
-#   auc_value <- list()
-#   for(i in seq_along(thr)){
-#     graph[graph<thr[i]] <- 0
-#     class_result <- classification_result(label, graph)
-#     if(all(graph == 0)){obs <-  graph}else{obs <- graph/max(graph)}
-#     roc_obj <- roc(label, obs)
-#     auc_value <- c(auc_value, auc(roc_obj))
-#     accuracy <-  c(accuracy, class_result$accuracy)
-#     precision <- c(precision, class_result$precision)
-#     recall <- c(recall, class_result$recall)
-#     f1_score <- c(f1_score, class_result$f1_score)
-#     tpr <- c(tpr, class_result$tpr)
-#     fpr <- c(fpr, class_result$fpr)
-# 
-#   }
-#   return(list(accuracy=accuracy, precision=precision, recall=recall, f1_score=f1_score, tpr=tpr, fpr=fpr, auc=as.numeric(auc_value)))
-# }
-# 
-# 
-# classification_result <- function (label, graph){
-#   graph <- as.integer(graph != 0)
-#   fac_graph <- factor(graph, levels = c(1, 0))
-#   fac_label <- factor(label, levels = c(1, 0))
-#   C <- table(fac_label, fac_graph)
-#   TP <- C[1,1]
-#   TN <- C[2,2]
-#   FP <- C[2,1]
-#   FN <- C[1,2]
-# 
-#   accuracy <- (TP + TN) / sum(C)
-#   precision <- TP / (TP + FP)
-#   recall <- TP / (TP + FN)
-#   f1_score <- 2 * (precision * recall) / (precision + recall)
-#   TPR <- TP / (TP + FN)
-#   FPR <- FP / (TN + FP)
-#   return(list(accuracy=accuracy, precision=precision, recall=recall, f1_score=f1_score, tpr=TPR, fpr=FPR))
-# }
-# 
-# myauc <- function(fpr, tpr){
-#   nr <- dim(fpr)[[1]]
-#   nc <- dim(tpr)[[2]]
-#   for(i in 1:nc){
-#     fpr_col <- as.matrix(fpr[, i])
-#     tpr_col <- as.matrix(tpr[, i])
-#     for(j in 2:nr){
-#       if(fpr_col[[j]] > fpr_col[[j-1]]){
-#         fpr_col[[j]] <- fpr_col[[j-1]]
-#       }
-#       if(tpr_col[[j]] > tpr_col[[j-1]]){
-#         tpr_col[[j]] <- tpr_col[[j-1]]
-#       }
-#     }
-#     fpr[, i] <- fpr_col
-#     tpr[, i] <- tpr_col
-#   }
-#   auc_val <- matrix(0, 1, nc)
-#   for(i in 2:nr){
-#     for(j in 1:nc){
-#       auc_val[[j]] <- auc_val[[j]] + abs(fpr[[i, j]] - fpr[[i-1, j]]) * (tpr[[i, j]] + tpr[[i-1, j]]) / 2
-#     }
-#   }
-#   return(list(auc_val=auc_val, tpr=tpr, fpr=fpr))
-# 
-# }
 
-# function [auc_val, FPR, TPR] = auc(FPR, TPR)
-# [nr, nc] = size(FPR);
-# for i = 1:nc
-#     FRP_col = FPR(:, i);
-#     TPR_col = TPR(:, i);
-#     for j = 2:nr
-#         if FRP_col(j) > FRP_col(j-1)
-#             FRP_col(j) = FRP_col(j-1);
-#         end
-#         if TPR_col(j) > TPR_col(j-1)
-#             TPR_col(j) = TPR_col(j-1);
-#         end
-#     end
-#     FPR(:, i) = FRP_col;
-#     TPR(:, i) = TPR_col;
-# end
-# auc_val = zeros(1, nc);
-#
-# for i = 2:nr
-#     for j = 1:nc
-#         auc_val(j) = auc_val(j) + abs(FPR(i, j) - FPR(i-1, j)) * (TPR(i, j) + TPR(i-1, j)) / 2;
-#     end
-# end
-#
-# end
+generate_connected_grn <- function(
+  n_genes = 50,
+  tf_ratio = 0.1,
+  n_modules = 3,
+  edge_density = 0.05,
+  self_loop_prob = 0.05,
+  feedforward_prob = 0.1
+){
+  gene_names <- paste0("Gene", 1:n_genes)
+  n_tfs <- ceiling(n_genes * tf_ratio)
+  tf_genes <- gene_names[1:n_tfs]
+  target_genes <- gene_names[(n_tfs+1):n_genes]
 
+  module_assign <- sample(1:n_modules, n_genes, replace = TRUE)
 
+  adj_matrix <- matrix(0, nrow=n_genes, ncol=n_genes)
+  rownames(adj_matrix) <- colnames(adj_matrix) <- gene_names
 
+  ### Step1: 生成“骨架网络”，确保无孤立点 ###
+  # 每个target gene 至少被1个TF调控
+  for(g in target_genes){
+    tf <- sample(tf_genes, 1)
+    adj_matrix[tf, g] <- runif(1, -1, 1)
+  }
+  # 每个TF至少调控1个target
+  for(tf in tf_genes){
+    g <- sample(target_genes, 1)
+    adj_matrix[tf, g] <- runif(1, -1, 1)
+  }
+
+  # 目前骨架边数
+  base_edges <- sum(adj_matrix!=0)
+
+  ### Step2: 计算目标边数 ###
+  total_possible_edges <- n_tfs * (n_genes - 1) # TF->所有其他基因（不含自己）
+  target_edges <- round(edge_density * total_possible_edges)
+  extra_edges_needed <- max(0, target_edges - base_edges)
+
+  ### Step3: 随机添加剩余的边(模块内优先) ###
+  for(m in 1:n_modules){
+    module_genes <- gene_names[module_assign == m]
+    module_tfs <- intersect(module_genes, tf_genes)
+    module_targets <- module_genes
+
+    if(length(module_tfs) > 0){
+      for(tf in module_tfs){
+        # 随机决定添加多少额外边
+        k <- rpois(1, lambda = 2)
+        k <- min(k, length(module_targets))
+        if(k>0){
+          new_targets <- sample(module_targets, k)
+          adj_matrix[tf, new_targets] <- runif(k, -1, 1)
+        }
+      }
+    }
+  }
+
+  # 如果还不够，跨模块添加剩余边
+  while(sum(adj_matrix!=0) < target_edges){
+    tf <- sample(tf_genes, 1)
+    tg <- sample(target_genes, 1)
+    if(adj_matrix[tf,tg]==0){
+      adj_matrix[tf,tg] <- runif(1,-1,1)
+    }
+  }
+
+  ### Step4: 自调控 ###
+  self_loops <- sample(tf_genes, size = ceiling(length(tf_genes)*self_loop_prob))
+  for(tf in self_loops){
+    adj_matrix[tf, tf] <- runif(1, -1, 1)
+  }
+
+  ### Step5: 添加 feed-forward motifs ###
+  ff_count <- ceiling(feedforward_prob * n_tfs)
+  for(i in 1:ff_count){
+    A <- sample(tf_genes, 1)
+    B <- sample(tf_genes, 1)
+    C <- sample(target_genes, 1)
+    adj_matrix[A, B] <- runif(1, -1, 1)
+    adj_matrix[B, C] <- runif(1, -1, 1)
+    adj_matrix[A, C] <- runif(1, -1, 1)
+  }
+  adj_matrix <- abs(adj_matrix)
+
+  ### 转换成调控表 ###
+  edges <- which(adj_matrix != 0, arr.ind = TRUE)
+  regulation_table <- data.frame(
+    Target    = gene_names[edges[,2]],
+    Regulator = gene_names[edges[,1]],
+    Strength  = adj_matrix[edges]
+  )
+
+  g <- graph_from_data_frame(data.frame(
+    Regulator = gene_names[edges[,1]],
+    Target    = gene_names[edges[,2]],
+    Strength  = adj_matrix[edges]
+  ), directed = TRUE, vertices = data.frame(name=gene_names))
+
+  return(list(
+    adj_matrix = adj_matrix,
+    regulation_table = regulation_table,
+    g = g,
+    tf_genes = tf_genes,
+    target_genes = target_genes,
+    module_assign = module_assign,
+    final_edge_density = sum(adj_matrix!=0)/total_possible_edges
+  ))
+}
 

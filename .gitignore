@@ -12,6 +12,9 @@ real_data/open-problems-multimodal/*
 real_data/processed_data/*
 !real_data/processed_data/README.md
 
+real_data/scMultiSim_data/*
+!real_data/scMultiSim_data/README.md
+
 real_data/result/*
 !real_data/result/README.md
 

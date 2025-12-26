@@ -36,7 +36,7 @@ end
 
 mean_AUC_all = mean_AUC_all';
 mean_AUC_all(mean_AUC_all<0.5) = 0.5;
-thr = 0.98;   % 阈值
+thr = 0.90;   % 阈值
 % ====== 计算块的尺寸（保证有空隙）======
 % x 方向：相邻模态默认间隔 1
 barW = 0.2;  % 小柱块宽度（<1 就有空隙）
@@ -99,12 +99,26 @@ valid = ~isnan(xLine);
 plot(ax, xLine(valid), yLine(valid), '*-', 'MarkerSize', 10, 'LineWidth', 2, ...
     'Color', [255, 127, 14]/255);
 % legend(, 'Required sample size for AUC > 0.98')
-legend(ax, "Minimum sample size" + newline + "for AUC = 0.98", 'Location', 'west')
+legend(ax, "Minimum sample size" + newline + "for AUC = "+num2str(thr), 'Location', 'northwest')
 set(ax, 'FontSize',24,'FontWeight','bold', ...
         'FontName','Times New Roman', 'Layer', 'top')
 
+
+ax2 = axes('Position', [0.25 0.4 0.25 0.25]);
+plot(num_modality, log(yLine), '-o', 'LineWidth', 1.5, 'Color', [31, 119, 180]/225)
+xlabel("$m$", 'Interpreter','latex')
+ylabel("$\log(n)$", 'Interpreter','latex')
+xticklabels(string(num_modality));
+grid on
+set(ax2, 'FontSize', 14, 'FontWeight','bold', ...
+        'FontName','Times New Roman')
+
+
+
+
+
 exportgraphics(gcf, 'figure/figure_modality_num.pdf', 'ContentType', 'vector'); 
-% exportgraphics(gcf, 'E:\\博士的论文及文件\\调控网络\\论文\\修改\\ML-ODE_jasa-修改\\images\\figure_modality_num.pdf', 'ContentType', 'vector'); 
+exportgraphics(gcf, 'E:\\博士的论文及文件\\调控网络\\论文\\修改\\ML-ODE_jasa-修改\\images\\figure_modality_num.pdf', 'ContentType', 'vector'); 
 
 
 

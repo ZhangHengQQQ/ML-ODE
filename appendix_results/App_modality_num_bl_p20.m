@@ -12,12 +12,13 @@ diary on;
 % 设置并行池，使用所有核心减一
 % parpool(numCores);
 %% Set the necessary parameters
-samples_set = {[50:50:10000, 40000], [50:50:10000, 40000], [50:50:10000, 40000], ...
-    500:500:40000, 1000:1000:40000}; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+% samples_set = {[50:50:10000, 40000], [50:50:10000, 40000], [50:50:10000, 40000], ...
+%     500:500:40000, 1000:1000:40000}; % Set the number of samples to vary from 100 to 2000 in steps of 100.
+samples_set = {1000:1000:40000, 1000:1000:40000};
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 40000; % Number of samples
-num_basis_set = {[3, 3], [3, 3, 3], [3, 3, 3, 3], [3, 3, 3, 3, 3], [3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
-
+% num_basis_set = {[3, 3], [3, 3, 3], [3, 3, 3, 3], [3, 3, 3, 3, 3], [3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
+num_basis_set = {[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; 
 num_nodes = 20; % Set the number of variables to 10, 20, 30
 edge_density = 0.1; % The sparsity of the network, i.e., number of edges/num_nodes^2
 obj_num_basis = 3; % Number of common space basis functions
@@ -59,7 +60,6 @@ diary off;
 %%
 function [ACC, F1, FPR, TPR, AUC]...
     = samples_for(time_series_data, times, S, B, num_basis, obj_num_basis, basis_type, samples_set, lambda, ci)
-addpath('function/')
 num_nodes = size(time_series_data, 2);
 num_dim = prod(num_basis);
 X = eval_representation(time_series_data, basis_type, num_basis, times);
@@ -77,7 +77,7 @@ for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     X_num_set{sam_idx} = X(1:num_sam, :);
 end
-parfor sam_idx = 1:length(samples_set)
+for sam_idx = 1:length(samples_set)
     num_sam = samples_set(sam_idx);
     %% Solving
     estimatedN = ones(num_nodes);
