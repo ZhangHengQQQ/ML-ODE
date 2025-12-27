@@ -2,7 +2,7 @@
 clear
 close all
 %%
-samples_set = 50:50:4000; % Set the number of samples to vary from 50 to 1000 in steps of 50.
+samples_set = 200:200:4000; % Set the number of samples to vary from 50 to 1000 in steps of 50.
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 4000; % Number of samples
 num_basis = [3, 5, 7]; % Number of basis functions for each modal
@@ -21,7 +21,7 @@ for j= 1:length(num_nodes_set)
     str = num2str([num_basis,obj_num_basis]); str = str(~isspace(str));
     file_name = sprintf('simulation_result/synth_sample_size_result_nodes_%d_samples_%d_density_%0.1f_noise_%0.1f_num_basis_%s_basis_type_%s.mat',...
         num_nodes, num_samples, edge_density, noise, str, basis_type);
-    load(file_name)
+    load(file_name,'AUC')
     auc_val = cell2mat(AUC');
     auc_mean = mean(auc_val);
     auc_std = std(auc_val);

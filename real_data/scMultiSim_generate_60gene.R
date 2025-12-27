@@ -89,7 +89,7 @@ for(rep in 1:rep_num){
     num.cifs = 35,
     tree = Phyla1(),
     diff.cif.fraction = 0.8,
-    sigma.i = 0.7,
+    sigma.i = 0.1,
     do.velocity = FALSE,
     dynamic.GRN = list(
       cell.per.step = 3,
