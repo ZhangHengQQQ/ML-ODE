@@ -42,12 +42,9 @@ set(axes1, 'Visible', 'off')
 % scatter(NaN, NaN, 50, 'filled', 'ColorVariable', [255, 127, 14]/255, 'DisplayName', 'Gene node');
 % legend('show', 'Location','southeast');
 exportgraphics(gcf, 'figure/figure_constructing_graph.pdf', 'ContentType', 'vector'); 
-exportgraphics(gcf, 'E:\\博士的论文及文件\\调控网络\\论文\\修改\ML-ODE_jasa-修改\\images\\figure_constructing_graph.pdf', 'ContentType', 'vector'); 
 function isolated = findIsolatedVertices(adjMatrix)
     outDegrees = sum(adjMatrix, 2); 
     inDegrees = sum(adjMatrix, 1); 
     % isolated = find(outDegrees == 0 & inDegrees' == 0);
     isolated = outDegrees+inDegrees' < 3;
 end
-writetable(G.Edges, 'C:\\Users\\16394\\Desktop\\graph.csv')
-

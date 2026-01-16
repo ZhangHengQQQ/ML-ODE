@@ -1,4 +1,4 @@
-% This code is used to show the effect of the number of samples on the performance of the model.
+% This code is used to show the effect of the sample size on the performance of the model.
 clear
 close all
 %%

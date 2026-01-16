@@ -2,7 +2,9 @@ clear
 close all
 %%
 % samples_set = 50:50:30000; % Set the number of samples to vary from 100 to 2000 in steps of 100.
-samples_set_m = {50:50:30000, 50:50:30000, 50:50:30000, 50:500:30000, 50:500:30000};
+samples_set_m = {[50:50:1000, 2000:1000:30000], [50:50:1000, 2000:1000:30000],...
+    [50:50:2000, 3000:1000:30000], [50:100:5050, 6000:1000:30000],...
+    [50:500:22000, 23000:1000:30000]};
 noise = 0.1; % Noise coefficient $\xi$
 num_samples = 30000; % Number of samples
 num_basis_set = {[3, 3],[3, 3, 3],[3, 3, 3, 3],[3, 3, 3, 3, 3],[3, 3, 3, 3, 3, 3]}; % Number of basis functions for each modal
@@ -36,20 +38,16 @@ end
 
 mean_AUC_all = mean_AUC_all';
 mean_AUC_all(mean_AUC_all<0.5) = 0.5;
-thr = 0.90;   % 阈值
-% ====== 计算块的尺寸（保证有空隙）======
-% x 方向：相邻模态默认间隔 1
-barW = 0.2;  % 小柱块宽度（<1 就有空隙）
+thr = 0.98;   
 
-% y 方向：用样本数间距决定高度（不等间距也能跑）
+barW = 0.2;  
 if numel(samples_set) >= 2
-    dy = min(diff(samples_set));        % 最小间距
-    barH = dy;           % 高度小于间距 -> 有空隙
+    dy = min(diff(samples_set));    
+    barH = dy;          
 else
-    barH = 1;                  % 只有一个点时随便给
+    barH = 1;                 
 end
 
-% ====== 画图：用 rectangle 画"等高柱块"，FaceColor 由 AUC 决定 ======
 figure('Units','inches','Position',[0 0 7 5]); ax = axes; hold(ax,'on'); box(ax,'on');
 t  = linspace(0,1,100)';
 cmap = (1-t).*[44, 160, 44]/255 + t.*([1 1 1]);
@@ -69,7 +67,6 @@ end
 
 set(ax, 'YDir', 'normal');
 
-% 坐标轴设置
 xlim([0.5, numel(num_modality)+0.5]);
 ylim([0, 25000]);
 xticks(ax, 1:numel(num_modality));
@@ -77,17 +74,14 @@ xticklabels(string(num_modality));
 xlabel('$m$','Interpreter','latex');
 yticks(0:5000:25000);
 ylabel('$n$','Interpreter','latex');
-
-% ====== 找每个模态下：从下往上第一个 AUC > thr 的样本数，并连线 ======
 xLine = nan(1, numel(num_modality));
 yLine = nan(1, numel(num_modality));
 
 for j = 1:numel(num_modality)
-    idx = find(mean_AUC_all(:,j) > thr, 1, 'first');  % "从下往上"首个
+    idx = find(mean_AUC_all(:,j) > thr, 1, 'first'); 
     if ~isempty(idx)
         xLine(j) = j;
         yLine(j) = samples_set(idx);
-
         % plot(ax, xLine(j), yLine(j), 'o', 'MarkerFaceColor',[44, 160, 44]/255, 'MarkerSize',7);
         text(ax, xLine(j), yLine(j), sprintf('%d', samples_set(idx)), ...
             'VerticalAlignment','bottom', 'HorizontalAlignment', 'right', 'FontSize',18,'FontWeight','bold', ...
@@ -113,12 +107,4 @@ grid on
 set(ax2, 'FontSize', 14, 'FontWeight','bold', ...
         'FontName','Times New Roman')
 
-
-
-
-
 exportgraphics(gcf, 'figure/figure_modality_num.pdf', 'ContentType', 'vector'); 
-exportgraphics(gcf, 'E:\\博士的论文及文件\\调控网络\\论文\\修改\\ML-ODE_jasa-修改\\images\\figure_modality_num.pdf', 'ContentType', 'vector'); 
-
-
-

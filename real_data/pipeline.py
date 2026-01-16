@@ -1,5 +1,4 @@
 import numpy as np
-import scipy.sparse
 import h5py
 import hdf5plugin
 import os
@@ -13,7 +12,7 @@ from tqdm import tqdm
 from scipy.io import savemat
 
 def read_atec_peak(data_path, temp_path):
-# read ATAC 读取每个peak的位置并保存为bed文件
+# Read ATAC data, extract the genomic positions of each peak, and save them as BED files.
     ATAC_name = 'train_multi_inputs.h5'
     ATAC_h5 = h5py.File(data_path + '/' + ATAC_name, "r")
     ATAC_axis0 = ATAC_h5['train_multi_inputs/axis0']
@@ -27,11 +26,11 @@ def read_atec_peak(data_path, temp_path):
     cell_ids_dataframe.to_csv('processed_data/' + ATAC_name + '.cell_ids.csv', index=False, header=False)
     ATAC_axis0_arrqy = np.array(ATAC_axis0)
 
-    # 假设ATAC-seq数据是一个列表，包含 'chr:start-end' 形式的峰位置信息
+    # Let the ATAC-seq data be represented as a list of peak locations in the format 'chr:start-end'.
     atac_peaks = [peak.decode('utf-8').split(":") for peak in ATAC_axis0_arrqy]
     atac_bed = pd.DataFrame([(p[0], int(p[1].split('-')[0]), int(p[1].split('-')[1])) for p in atac_peaks],
                             columns=['chromosome', 'start', 'end'])
-    # 保存为BED文件
+    # Save as a BED file.
     atac_bed.to_csv(temp_path + '/atac_peaks.bed', sep='\t', header=False, index=False)
 
 # -------------------------------------------------
@@ -40,7 +39,7 @@ def download_gtf_file():
     import urllib.request
     import gzip
     import shutil
-    # ===== 参数 =====
+    # ==========
     url = (
         "https://ftp.ebi.ac.uk/pub/databases/gencode/"
         "Gencode_human/release_43/"
@@ -48,13 +47,13 @@ def download_gtf_file():
     )
     gz_path = Path("gencode.v43.basic.annotation.gtf.gz")
     gtf_path = Path("gencode.v43.basic.annotation.gtf")
-    # ===== 1. 下载 =====
+    # ===== 1. download =====
     if not gz_path.exists():
         print(f"Downloading {gz_path.name} ...")
         urllib.request.urlretrieve(url, gz_path)
     else:
         print(f"{gz_path.name} already exists, skip download.")
-    # ===== 2. 解压 =====
+    # ===== 2. unzip =====
     if not gtf_path.exists():
         print(f"Unzipping to {gtf_path.name} ...")
         with gzip.open(gz_path, "rb") as f_in, open(gtf_path, "wb") as f_out:
@@ -64,27 +63,26 @@ def download_gtf_file():
     print("All done.")
 
 def atac_peak2genename(temp_path):
-    # 将ATAC peak转换为基因名称
-    # 将ATAC peak转换为基因名称
-    # 1) 读 peaks (bed)
+    # Convert ATAC peaks to gene names.
+    # 1) read peaks (bed)
     peaks = pr.read_bed(temp_path+"/atac_peaks.bed")
     peaksdf = peaks.df
     peaksdf['se'] = peaksdf['Start'].astype(str)+'-'+peaksdf['End'].astype(str)
-    # 2) 读 GTF 注释（hg38）
+    # 2) read GTF hg38）
     download_gtf_file()
-    gtf = read_gtf("gencode.v43.basic.annotation.gtf")  # 你需要自己准备hg38 gtf
+    gtf = read_gtf("gencode.v43.basic.annotation.gtf")  
     gtf_row_gene = gtf.filter(gtf["feature"] == "gene")
     genes = gtf_row_gene[["seqname","start","end","gene_id","gene_name"]]
     # genes = gtf[gtf["feature"] == "gene"][["seqname","start","end","gene_id","gene_name"]]
     genes.columns = ["Chromosome","Start","End","gene_id","gene_name"]
     genes = pr.PyRanges(genes.to_pandas())
 
-    # 3) 找最近基因（或用 join 看重叠）
-    nearest = peaks.nearest(genes)   # 最近基因
+    # 3) Find the nearest gene (or use a join to identify overlaps).
+    nearest = peaks.nearest(genes) 
     df = nearest.df
     df['se'] = df['Start'].astype(str)+'-'+df['End'].astype(str)
     df_unique = df.drop_duplicates(subset="se")
-    # 4) 整理出 ENSEMBL / SYMBOL / geneId
+    # 4) Organize ENSEMBL IDs, gene symbols, and gene IDs.
     df_merge = peaksdf.merge(df_unique, on='se', how='left', sort=False)
     gene_names = df_merge[["gene_id","gene_name"]].rename(
         columns={"gene_id":"ENSEMBL", "gene_name":"SYMBOL"}
@@ -92,7 +90,7 @@ def atac_peak2genename(temp_path):
     gene_names.to_csv(temp_path + "/train_multi_input.h5.gene_name.csv", index=False)
 
 def read_mrna_name(data_path, temp_path):
-    # 读取mrna数据并保存基因名和细胞id
+    # Read mRNA data and store gene names and cell IDs.
     # read RNA
     RNA_name = 'train_multi_targets.h5'
     RNA_h5 = h5py.File(data_path + '/' + RNA_name, 'r')
@@ -114,51 +112,41 @@ def read_mrna_name(data_path, temp_path):
     gene_ids_dataframe.to_csv(csv_filename, index=False, header=False)
 
 def mrna_name_convert(temp_path):
-    # 读取包含 Ensembl Gene ID 的数据
+    # Read data containing Ensembl gene IDs.
     data = pd.read_csv(temp_path + "/train_multi_targets.h5.gene_ids.csv", header=None, names=["Gene stable ID"])
-    # 连接到 Ensembl 数据集
     dataset = Dataset(name='hsapiens_gene_ensembl', host='http://www.ensembl.org')
-    # 查询基因符号 (HGNC Symbol) 和 Entrez Gene ID
-    # gene_symbols = dataset.query(
-    #     attributes=['ensembl_gene_id', 'hgnc_symbol', 'entrezgene_id'],
-    #     filters={'ensembl_gene_id': data['ensembl_gene_id'].tolist()}
-    # )
     gene_symbols = dataset.query(
         attributes=['ensembl_gene_id', 'hgnc_symbol', 'entrezgene_id']
     )
     gene_unique = gene_symbols.drop_duplicates(subset="Gene stable ID")
     merged = data.merge(gene_unique, on="Gene stable ID", how="left", sort=False)
-    # 保存结果到新的 CSV 文件
     merged.to_csv(temp_path + "/train_multi_targets.h5.gene_name.csv", index=False)
-    # 查看转换结果
     print(gene_symbols)
 
 def ATAC_process_gene(gene_idx, gene_name, gene_to_row_idx, ATAC_values):
-    # 查找基因对应的行索引
     row_idx = gene_to_row_idx.get(gene_name, [])
     if len(row_idx) == 0:
         print(f"Gene {gene_name} not found!")
-        return gene_idx, ATAC_values[0, :].squeeze()  # 返回 None 表示没有结果
+        return gene_idx, ATAC_values[0, :].squeeze() 
 
-    # 获取 ATAC 的值并处理
+
     curr_gen_atac = ATAC_values[row_idx, :].squeeze()
-    if curr_gen_atac.ndim == 1:  # 如果只有一个行索引
+    if curr_gen_atac.ndim == 1:  
         return gene_idx, curr_gen_atac
-    else:  # 如果多个行索引，计算它们的平均值
+    else:  
         return gene_idx, np.mean(curr_gen_atac, axis=0)
 
 def RNA_process_gene(gene_idx, gene_name, gene_to_row_idx, RNA_values):
-    # 查找基因对应的行索引
     row_idx = gene_to_row_idx.get(gene_name, [])
     if len(row_idx) == 0:
         print(f"Gene {gene_name} not found!")
-        return gene_idx, RNA_values[0, :].squeeze()  # 返回 None 表示没有结果
+        return gene_idx, RNA_values[0, :].squeeze()  
 
-    # 获取 RNA 的值并处理
+
     curr_gen_rna = RNA_values[row_idx, :].squeeze()
-    if curr_gen_rna.ndim == 1:  # 如果只有一个行索引
+    if curr_gen_rna.ndim == 1:  
         return gene_idx, curr_gen_rna
-    else:  # 如果多个行索引，计算它们的平均值
+    else:  
         return gene_idx, np.mean(curr_gen_rna, axis=0)
 
 
@@ -190,40 +178,40 @@ def processing_data_byrow(data_path, temp_path):
     for day in days:
         print("processing_data_byrow" + f"day: {day}")
         cell_ids = metadata['cell_id'][metadata['day'] == day].tolist()
-        print('正在处理RNA数据')
+        print('Currently processing RNA data.')
         # RNA数据+
         inter_rna_cell_ids = list(set(cell_ids) & set(rna_cell_ids))
         rna_cell_ids_idx = [rna_cell_ids.index(cell_id) for cell_id in tqdm(inter_rna_cell_ids)]
         zipped_lists = zip(rna_cell_ids_idx, inter_rna_cell_ids)
-        sorted_pairs = sorted(zipped_lists)  # 根据第一个列表 (list1) 的顺序进行排序
-        # 拆分成两个列表
+        sorted_pairs = sorted(zipped_lists)  
+        # Split into two lists.
         sorted_list1, sorted_list2 = zip(*sorted_pairs)
-        # 转换为列表格式输出
+        # Convert to list format for output.
         rna_cell_ids_idx_sorted = list(sorted_list1)
         inter_rna_cell_ids_sorted = list(sorted_list2)
         RNA_values_array = RNA_values[rna_cell_ids_idx_sorted, :]
         RNA_values_array = RNA_values_array.transpose()
         # sparse_RNA_data = scipy.sparse.csr_matrix(RNA_values_array.transpose())
-        print('正在处理ATAC数据')
+        print('Currently processing ATAC data.')
         #ATAC数据
         inter_atac_cell_ids = list(set(cell_ids) & set(atac_cell_ids))
         atac_cell_ids_idx = [atac_cell_ids.index(cell_id) for cell_id in tqdm(inter_atac_cell_ids)]
         zipped_lists = zip(atac_cell_ids_idx, inter_atac_cell_ids)
-        sorted_pairs = sorted(zipped_lists)  # 根据第一个列表 (list1) 的顺序进行排序
-        # 拆分成两个列表
+        sorted_pairs = sorted(zipped_lists) 
+        # Split into two lists.
         sorted_list1, sorted_list2 = zip(*sorted_pairs)
-        # 转换为列表格式输出
+        # Convert to list format for output.
         atac_cell_ids_idx_sorted = list(sorted_list1)
         inter_atac_cell_ids_sorted = list(sorted_list2)
         ATAC_values_array = ATAC_values[atac_cell_ids_idx_sorted, :]
         ATAC_values_array = ATAC_values_array.transpose()
         # sparse_ATAC_data = scipy.sparse.csr_matrix(ATAC_values_array.transpose())
-        print('正在保存数据')
-        # 保存数据
+        print('Saving data.')
+        
         np.savez(temp_path + '/' + f'day_{day}_RNA_ATAC_data.npz',
                  RNA_data=RNA_values_array, ATAC_data=ATAC_values_array,
                  inter_rna_cell_ids_sorted=inter_rna_cell_ids_sorted, inter_atac_cell_ids_sorted=inter_atac_cell_ids_sorted)
-        print(f'已完成{day}')
+        print(f'Completed on {day}.')
 
 
 
@@ -235,13 +223,13 @@ def processing_data_bycol(temp_path):
     inter_gene_name = list(set(all_atac_gene_name.dropna()) & set(all_rna_gene_name.dropna()))
     for day in days:
         print("processing_data_bycol" + f"day: {day}")
-        # 载入数据
+        # load data
         load_data = np.load(temp_path + '/' + f'day_{day}_RNA_ATAC_data.npz', allow_pickle=True)
         sparse_RNA_data = load_data['RNA_data']
         sparse_ATAC_data = load_data['ATAC_data']
         inter_rna_cell_ids = load_data['inter_rna_cell_ids_sorted']
         inter_atac_cell_ids = load_data['inter_atac_cell_ids_sorted']
-        print('开始处理ATAC')
+        print('Starting ATAC processing.')
         # 新建ATAC和RNA数据
         cell_num = len(inter_atac_cell_ids)
         gene_num = len(inter_gene_name)
@@ -259,7 +247,7 @@ def processing_data_bycol(temp_path):
         for gene_idx, result in ATAC_results:
             if result is not None:
                 ATAC_mean[gene_idx, :] = result
-        print('开始处理RNA')
+        print('Starting RNA processing.')
         # -------------------------------------
         RNA_gene_to_row_idx = {gene: all_rna_gene_name[all_rna_gene_name == gene].index.tolist() for gene in
                                 tqdm(inter_gene_name)}
@@ -272,11 +260,11 @@ def processing_data_bycol(temp_path):
         for gene_idx, result in RNA_results:
             if result is not None:
                 RNA_mean[gene_idx, :] = result
-        print('开始保存数据')
+        print('Starting to save data.')
         np.savez(temp_path + '/' + f'day_{day}_RNA_ATAC_data_mean.npz',
                  RNA_mean=RNA_mean, ATAC_mean=ATAC_mean, inter_rna_cell_ids=inter_rna_cell_ids,
                  inter_atac_cell_ids=inter_atac_cell_ids, inter_gene_name=inter_gene_name)
-        print(f"第{day}天已完成")
+        print(f"Day {day} completed.")
 
 def align_atac_mrna(data_path, temp_path):
 
@@ -293,8 +281,8 @@ def align_atac_mrna(data_path, temp_path):
         inter_gene_name = RNA_ATAC_inter_gene_name
 
         for cell_type in cell_types:
-            print(f'正在处理第{day}天的细胞类型{cell_type}')
-            # 针对于RNA和ATAC
+            print(f'Processing cell type {cell_type} on day {day}.')
+
             cell_idx = (meta_data['cell_type'] == cell_type) & (meta_data['technology'] == 'multiome') & (
                     meta_data['day'] == day)
             cell_ids_cell_type = meta_data['cell_id'][cell_idx].tolist()
@@ -325,7 +313,7 @@ def npz2mat(temp_path, save_path, cell_type = 'HSC'):
     gene_name = list(gene_name_s[0])
     gene_name = list(map(str, gene_name))
     gene_name = [gene.upper() for gene in gene_name]
-    # RNA_ATAC_data_time是一个四阶张量，第0个方向是样本，第1个方向是基因，第2个方向是时间，第3个方向是模态
+    # RNA_ATAC_data_time is a fourth-order tensor, where the 0th dimension corresponds to samples, the 1st to genes, the 2nd to time points, and the 3rd to modalities.
     RNA_ATAC_data_time = np.empty((num_sample, len(gene_name), len(days), 2))
 
     for i in range(len(days)):
@@ -338,7 +326,7 @@ def npz2mat(temp_path, save_path, cell_type = 'HSC'):
             RNA_ATAC_data_time[j, :, i, 0] = RNA_time[:, j * RNA_ATAC_per_cell:(j + 1) * RNA_ATAC_per_cell].mean(axis=1)
             RNA_ATAC_data_time[j, :, i, 1] = ATAC_time[:, j * RNA_ATAC_per_cell:(j + 1) * RNA_ATAC_per_cell].mean(axis=1)
 
-    # 删除零多的基因
+    # Remove genes with excessive zeros.
     om1 = RNA_ATAC_data_time[:, :, :, 0]
     norm_list1 = []
     var_list1 = []
@@ -394,7 +382,7 @@ def npz2mat(temp_path, save_path, cell_type = 'HSC'):
 
     gene_name_df = pd.DataFrame({'gene_name': selected_gene_name})
     gene_name_df.to_csv(save_path+f'gene_name_{cell_type}.csv', index=False)
-    print(f'正在保存细胞类型{cell_type}')
+    print(f'Saving cell type {cell_type}.')
     savemat(save_path + f"/RNA_ATAC_{cell_type}_real_data.mat", {"RNA_ATAC_data_time": RNA_ATAC_data_time,
                                                                  "gene_name": selected_gene_name, "time": days},
                                                                  )
@@ -405,8 +393,8 @@ def search_from_databases(gene_name):
             'path': 'grn_databases/RegNetwork 2025.txt',
             'sep': '\t',
             'has_header': True,
-            'tf_col': 0,      # 调控子列
-            'target_col': 2   # 被调控基因列
+            'tf_col': 0,      
+            'target_col': 2   
         },
         'DoRothEA': {
             'path': 'grn_databases/DoRothEA/DoRothEA.csv',
@@ -431,47 +419,23 @@ def search_from_databases(gene_name):
         }
     }
 
-    # output_dir = 'real_data/data'
-    # os.makedirs(output_dir, exist_ok=True)
-
-    # ==============================
-    # 1. 读取 subdata.txt 获取基因列表
-    # ==============================
-    # print("正在读取 gene_name.txt ...")
-    # subdata_df = pd.read_csv(subdata_path+'gene_name.csv', sep=',', index_col=0)
-    # genes = subdata_df.index.tolist()  # 行名 = 基因列表
+ 
     genes = gene_name.tolist()
     n_genes = len(genes)
 
-    # print(f"从 subdata.txt 读取到 {n_genes} 个基因")
-    # print(f"前10个基因: {genes[:10]}")
-
-    # 创建基因索引字典（便于快速查找）
     gene_to_idx = {gene: idx for idx, gene in enumerate(genes)}
 
-    # ==============================
-    # 2. 处理每个数据库，构建GRN
-    # ==============================
     valid_pairs_list = []
     pairs_gene_list = []
     for db_name, db_config in databases.items():
-        # print(f"\n{'='*60}")
-        # print(f"正在处理 {db_name} 数据库...")
-        # print(f"{'='*60}")
 
-        # 读取数据库文件
         try:
             if db_config['has_header']:
                 db_df = pd.read_csv(db_config['path'], sep=db_config['sep'])
             else:
                 db_df = pd.read_csv(db_config['path'], sep=db_config['sep'], header=None)
-
-            # print(f"✓ 读取成功，共 {len(db_df)} 条调控关系")
         except Exception as e:
-            # print(f"✗ 读取失败: {e}")
             continue
-
-        # 提取调控关系：(调控子, 被调控基因)
         tf_col = db_config['tf_col']
         target_col = db_config['target_col']
 
@@ -479,9 +443,6 @@ def search_from_databases(gene_name):
         targets = db_df.iloc[:, target_col].astype(str).str.upper()
 
         regulatory_pairs = set(zip(tfs, targets))
-        # print(f"提取到 {len(regulatory_pairs)} 条调控关系")
-
-        # 过滤：只保留两端都在基因列表中的调控关系
         gene_set = set(g.upper() for g in genes)
         valid_pairs = [
             (tf, target) for tf, target in regulatory_pairs
@@ -637,13 +598,17 @@ def build_label_from_databases(subdata_path, cell_type='HSC'):
 data_path = "/home/zh/zhangheng_file/multi_timeseires_data/open-problems-multimodal"
 temp_path = "processed_data/"
 save_path = "data/"
-cell_type = 'MkP'
-# read_atec_peak(data_path, temp_path)
-# atac_peak2genename(temp_path)
-# read_mrna_name(data_path, temp_path)
-# mrna_name_convert(temp_path)
-# processing_data_byrow(data_path, temp_path)
-# processing_data_bycol(temp_path)
-# align_atac_mrna(data_path, temp_path)
-npz2mat(temp_path, save_path, cell_type)
-build_label_from_databases(save_path, cell_type)
+# cell_type = 'NeuP'
+cell_type_list = ['HSC', 'MasP', 'MkP', 'NeuP']
+
+
+read_atec_peak(data_path, temp_path)
+atac_peak2genename(temp_path)
+read_mrna_name(data_path, temp_path)
+mrna_name_convert(temp_path)
+processing_data_byrow(data_path, temp_path)
+processing_data_bycol(temp_path)
+align_atac_mrna(data_path, temp_path)
+for cell_type in cell_type_list:
+    npz2mat(temp_path, save_path, cell_type)
+    build_label_from_databases(save_path, cell_type)

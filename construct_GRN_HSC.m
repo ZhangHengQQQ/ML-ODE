@@ -88,8 +88,8 @@ for obj_idx = 1:num_nodes
 end
 [ACC, F1, FPR, TPR, AUC_temp] = real_data_performance(RNet, cell_type);
 disp(AUC_temp)
-AUC = [AUC; cell2mat(AUC_temp)];
-disp(AUC)
+% AUC = [AUC; cell2mat(AUC_temp)];
+% disp(AUC)
 % save_path = sprintf('real_data/result/max_iter10real_data_result_nodes_%d_samples_%d_lambda_%0.1f_num_basis_%s_basis_type_%s_sub_max_iter%d.mat',...
 %     num_nodes, num_samples, lambda, str, basis_type, sub_max_iter);
 % save(save_path)

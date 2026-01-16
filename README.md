@@ -1,18 +1,117 @@
-Note: This project depends on the MATLAB toolboxes Tensor Toolbox and FDA
- (Functional Data Analysis). They are included as Git submodules, so please
- clone the repository with submodules:
-`git clone --recurse-submodules https://gitee.com/zhanghengqqq/ml-ode-code.git`
+# Project Structure Overview
 
-If you have already cloned the repo, run the following in the project root to initialize and update submodules:
-`git submodule update --init --recursive`
+This project contains the source code for all numerical experiments presented in the paper  
+*Multilinear Ordinary Differential Equations for Inferring Gene Regulatory Network from Multimodal Functional Data*. 
 
+The folder structure is as follows:
 
-sample_size
+```text
+.
+├── appendix_result                 # Experimental results reported in the appendix
+├── figure                          # Figures corresponding to experimental results in the main text
+├── function                        # Functions required for running the code
+├── log                             # Log files generated during execution
+├── real_data                       # Files related to real-world datasets
+├── simulation_data                 # Generated simulation data
+├── simulation_result               # Experimental results corresponding to simulation data
+├── construct_GRN_HSC.m             # Construct GRN for HSC cell type
+├── convergence_analysis.m          # Convergence analysis of the algorithm
+├── modality_num.m                  # Investigate the effect of the number of modalities
+├── parameter_dim_with_obj_DB.m     # Investigate the effect of the number of basis functions
+├── parameter_dim_with_obj.m        # Investigate the effect of the number of basis functions
+├── parameter_lambda.m              # Investigate the effect of the hyperparameter $\lambda$
+├── parameter_noise.m               # Investigate the effect of data noise
+├── parameter_structure_density.m   # Investigate the effect of structural density
+├── sample_size.m                   # Investigate the effect of sample size
+├── plot_constructing_graph.m       # Plot the constructed GRN
+├── plot_convergence.m              # Plot convergence curves
+├── plot_fit_curv.m                 # Plot examples of real data fitting
+├── plot_modality_num.m             # Plot the effect of the number of modalities
+├── plot_parameter_dim.m            # Plot the effect of the number of basis functions
+├── plot_parameter_lambda.m         # Plot the effect of the hyperparameter $\lambda$
+├── plot_parameter_noise.m          # Plot the effect of data noise
+├── plot_sample_size.m              # Plot the effect of sample size
+├── plot_structure_density.m        # Plot the effect of structural density
+└── README.md                       # README
+```
 
-`matlab -nodisplay -nosplash -nodesktop -r "generate_simulation_data(2,[3,5],20000,10,0.1,3,0.1,'fourier'); exit;"`
-`matlab -nodisplay -nosplash -nodesktop -r "generate_simulation_data(2,[3,5],20000,20,0.1,3,0.1,'fourier'); exit;"`
-`matlab -nodisplay -nosplash -nodesktop -r "generate_simulation_data(2,[3,5],20000,30,0.1,3,0.1,'fourier'); exit;"`
+# Reproducing Experimental Results in the Main Text
+Due to the long runtime of the code, we provide two options:
+[directly viewing the precomputed results](#directly-viewing-experimental-results) or
+[rerunning the experiments to regenerate the results](#rerunning-the-code-to-generate-experimental-results).
 
-`matlab -nodisplay -nosplash -nodesktop -r "generate_simulation_data(2,[3,5],20000,10,0.1,3,0.1,'legendre'); exit;"`
-`matlab -nodisplay -nosplash -nodesktop -r "generate_simulation_data(2,[3,5],20000,20,0.1,3,0.1,'legendre'); exit;"`
-`matlab -nodisplay -nosplash -nodesktop -r "generate_simulation_data(2,[3,5],20000,30,0.1,3,0.1,'legendre'); exit;"`
+## Directly Viewing Experimental Results
+For convenience, we provide the final results obtained from our experiments.
+By sequentially executing the following scripts in the MATLAB command window, the experimental results will be directly displayed.
+All generated figures will be saved in the `figure/` directory.
+``` matlab
+plot_structure_density          % Plot Figure 1(a)
+plot_parameter_noise            % Plot Figure 1(b)
+plot_parameter_lambda           % Plot Figure 1(c)
+plot_sample_size                % Plot Figure 2(a)
+plot_modality_num               % Plot Figure 2(b)
+plot_parameter_dim              % Plot Figure 2(c)
+plot_convergence                % Plot Figure 3
+plot_fit_curv                   % Plot Figure 4
+plot_constructing_graph         % Plot Figure 5
+```
+
+## Rerunning the Code to Generate Experimental Results
+### Figure 1(a)
+Sequentially execute the following scripts in the MATLAB command window:
+``` matlab
+parameter_structure_density     % Compute experimental results
+plot_structure_density          % Plot Figure 1(a)
+```
+### Figure 1(b)
+Sequentially execute the following scripts in the MATLAB command window:
+```matlab
+parameter_noise                 % Compute experimental results
+plot_parameter_noise            % Plot Figure 1(b)
+```
+### Figure 1(c)
+Sequentially execute the following scripts in the MATLAB command window:
+```matlab
+parameter_lambda                % Compute experimental results
+plot_parameter_lambda           % Plot Figure 1(c)
+```
+### Figure 2(a)
+Sequentially execute the following scripts in the MATLAB command window:
+```matlab
+sample_size                     % Compute experimental results
+plot_sample_size                % Plot Figure 2(a)
+```
+### Figure 2(b)
+Sequentially execute the following scripts in the MATLAB command window:
+```matlab
+modality_num                    % Compute experimental results (this script may take a long time)
+plot_modality_num               % Plot Figure 2(b)
+```
+### Figure 2(c)
+Sequentially execute the following scripts in the MATLAB command window:
+```matlab
+parameter_dim_with_obj_DB       % Compute experimental results (this script may take a long time)
+parameter_dim_with_obj          % Compute experimental results (this script may take a long time)
+plot_parameter_dim              % Plot Figure 2(c)
+```
+### Figure 3
+Sequentially execute the following scripts in the MATLAB command window:
+```matlab
+convergence_analysis            % Compute experimental results
+plot_convergence                % Plot Figure 3
+```
+### Figure 4
+Execute the following script in the MATLAB command window.
+```matlab
+plot_fit_curv                   % Plot Figure 4
+```
+### Figure 5
+Sequentially execute the following scripts in the MATLAB command window:
+```matlab
+construct_GRN_HSC               % Compute experimental results
+plot_constructing_graph         % Plot Figure 5
+```
+
+# Reproducing Experimental Results in the Appendix
+The procedures for reproducing the experimental results in the appendix are provided in the `appendix_result\`.
+Please refer to [`appendix_result\README.md`](appendix_result/README.md) for detailed instructions.

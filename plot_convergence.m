@@ -26,7 +26,7 @@ FontSize = 22;
 
 nexttile;
 plot(x, fval, 'LineWidth', LineWidth, 'Color',[255, 127, 14]/255);
-legend('Obj. val. (15)', 'Interpreter','latex', 'EdgeColor', 'none');
+legend('Obj. val.', 'Interpreter','latex', 'EdgeColor', 'none');
 set(gca,'FontName','Times New Roman','FontSize',FontSize, 'FontWeight','bold');
 grid on
 

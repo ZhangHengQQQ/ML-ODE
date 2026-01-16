@@ -1,0 +1,1 @@
+This folder is used to store the GRN database. Regulatory relationships extracted from this database are used as the benchmark for evaluation.
