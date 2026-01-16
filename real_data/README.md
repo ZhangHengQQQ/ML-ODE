@@ -11,7 +11,7 @@ This directory contains all files related to real data. The folder structure is 
 └── README.md
 ```
 
-⚠️**Note:** We have already preprocessed the real data and stored it in the `data/` directory, so it can be used directly. You may also reprocess the data by following the instructions below if needed.
+**Note:** We have already preprocessed the real data and stored it in the `data/` directory, so it can be used directly. You may also reprocess the data by following the instructions below if needed.
 
 -------------------
 Before processing the data, please configure the Python environment with the following dependencies:

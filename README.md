@@ -36,7 +36,7 @@ The folder structure is as follows:
 ```
 
 # Reproducing Experimental Results in the Main Text
-Due to the long runtime of the code, we provide two options:
+**Note:** Due to the long runtime of the code, we provide two options:
 [directly viewing the precomputed results](#directly-viewing-experimental-results) or
 [rerunning the experiments to regenerate the results](#rerunning-the-code-to-generate-experimental-results).
 
