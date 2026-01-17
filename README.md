@@ -57,6 +57,7 @@ plot_constructing_graph         % Plot Figure 5
 ```
 
 ## Rerunning the Code to Generate Experimental Results
+The following code requires MATLAB R2025a and the Parallel Computing Toolbox to run.
 ### Figure 1(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
