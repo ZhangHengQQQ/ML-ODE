@@ -1,7 +1,6 @@
 # Project Structure Overview
 
-This project contains the source code for all numerical experiments presented in the paper  
-*Multilinear Ordinary Differential Equations for Inferring Gene Regulatory Network from Multimodal Functional Data*. 
+This project contains the source code for all numerical experiments presented in the paper *Multilinear Ordinary Differential Equations for Inferring Gene Regulatory Network from Multimodal Functional Data*. 
 
 The folder structure is as follows:
 
@@ -58,6 +57,10 @@ plot_constructing_graph         % Plot Figure 5
 
 ## Rerunning the Code to Generate Experimental Results
 The following code requires MATLAB R2025a and the Parallel Computing Toolbox to run.
+
+By following the steps below, the experimental results reported in the mian text can be reproduced individually, one by one.
+
+Run the following code with the current directory set to `ml-ode-code-jasa`.
 ### Figure 1(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab

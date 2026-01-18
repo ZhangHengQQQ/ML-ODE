@@ -62,7 +62,7 @@ This directory contains all experimental procedures and results presented in the
 └── README.md                                   # Documentation file
 
 ```
-**Note:** Due to the long runtime of the code, we provide two options: [directly viewing the precomputed results](#directly-viewing-experimental-results) or [rerunning the experiments to regenerate the results](#rerunning-the-code-to-generate-experimental-results).
+**Note:** Due to the long runtime of the code, we provide two options: [directly viewing the precomputed results](#directly-viewing-experimental-results) or [rerunning the code to regenerate the results](#rerunning-the-code-to-generate-experimental-results).
 
 ## Directly Viewing Experimental Results
 For convenience, we provide the final results obtained from our experiments.
@@ -94,128 +94,132 @@ App_plot_convergence_bf_m3          % Plot Figure A.10
 
 ## Rerunning the Code to Generate Experimental Results
 The following code requires MATLAB R2025a and the Parallel Computing Toolbox to run.
+
+By following the steps below, the experimental results reported in the appendix can be reproduced individually, one by one.
+
+Run the following code with the current directory set to `ml-ode-code-jasa/appendix_result`.
 ### Figure A.1(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_structure_density     % Compute experimental results
-App_plot_structure_density          % Plot Figure 1(a)
+App_parameter_structure_density         % Compute experimental results
+App_plot_structure_density              % Plot Figure A.1(a)
 ```
 ### Figure A.1(b)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_noise     % Compute experimental results
-App_plot_parameter_noise          % Plot Figure 1(a)
+App_parameter_noise                     % Compute experimental results
+App_plot_parameter_noise                % Plot Figure A.1(b)
 ```
 ### Figure A.1(c)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_lambda     % Compute experimental results
-App_plot_parameter_lambda          % Plot Figure 1(a)
+App_parameter_lambda                    % Compute experimental results
+App_plot_parameter_lambda               % Plot Figure A.1(c)
 ```
 ### Figure A.2(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_sample_size     % Compute experimental results
-App_plot_sample_size          % Plot Figure 1(a)
+App_sample_size                         % Compute experimental results
+App_plot_sample_size                    % Plot Figure A.2(a)
 ```
 ### Figure A.2(b)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_modality_num     % Compute experimental results
-App_plot_modality_num          % Plot Figure 1(a)
+App_modality_num                        % Compute experimental results ((this script may take a long time))
+App_plot_modality_num                   % Plot Figure A.2(b)
 ```
 ### Figure A.2(c)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_dim_with_obj_DB
-App_parameter_dim_with_obj
-App_plot_parameter_dim
+App_parameter_dim_with_obj_DB           % Compute experimental results ((this script may take a long time))
+App_parameter_dim_with_obj              % Compute experimental results ((this script may take a long time))
+App_plot_parameter_dim                  % Plot Figure A.2(c)
 ```
 ### Figure A.3
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_convergence_analysis
-App_plot_convergence
+App_convergence_analysis                % Compute experimental results
+App_plot_convergence                    % Plot Figure A.3
 ```
 ### Figure A.4(a)
 The corresponding experimental results have already been generated when running `../parameter_dim_with_obj_DB` and `/parameter_dim_with_obj`, so you can directly run the following code in the MATLAB command window:
 ``` matlab
-App_plot_parameter_dim_bl_node_20
+App_plot_parameter_dim_bl_node_20       % Plot Figure A.4(a)
 ```
 ### Figure A.4(b)
 The corresponding experimental results have already been generated when running `../parameter_dim_with_obj_DB` and `/parameter_dim_with_obj`, so you can directly run the following code in the MATLAB command window:
 ``` matlab
-App_plot_parameter_dim_bl_node_30
+App_plot_parameter_dim_bl_node_30       % Plot Figure A.4(b)
 ```
 ### Figure A.5(a)
 The corresponding experimental results have already been generated when running `../parameter_dim_with_obj_DB` and `/parameter_dim_with_obj`, so you can directly run the following code in the MATLAB command window:
 ``` matlab
-App_plot_parameter_dim_bf_node_20
+App_plot_parameter_dim_bf_node_20       % Plot Figure A.5(a)
 ```
 ### Figure A.5(b)
 The corresponding experimental results have already been generated when running `App_parameter_dim_with_obj_DB` and `App_parameter_dim_with_obj`, so you can directly run the following code in the MATLAB command window:
 ``` matlab
-App_plot_parameter_dim_bf_node_30
+App_plot_parameter_dim_bf_node_30       % Plot Figure A.5(b)
 ```
 ### Figure A.6(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_structure_density_bl_m3
-App_plot_structure_density_bl_m3
+App_parameter_structure_density_bl_m3   % Compute experimental results
+App_plot_structure_density_bl_m3        % Plot Figure A.6(a)
 ```
 ### Figure A.6(b)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_noise_bl_m3
-App_plot_parameter_noise_bl_m3
+App_parameter_noise_bl_m3               % Compute experimental results
+App_plot_parameter_noise_bl_m3          % Plot Figure A.6(b)
 ```
 ### Figure A.6(c)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_lambda_bl_m3
-App_plot_parameter_lambda_bl_m3
+App_parameter_lambda_bl_m3              % Compute experimental results
+App_plot_parameter_lambda_bl_m3         % Plot Figure A.6(c)
 ```
 ### Figure A.7(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_structure_density_bf_m3
-App_plot_structure_density_bf_m3
+App_parameter_structure_density_bf_m3   % Compute experimental results
+App_plot_structure_density_bf_m3        % Plot Figure A.7(a)
 ```
 ### Figure A.7(b)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_plot_parameter_noise_bf_m3
-App_plot_parameter_noise_bf_m3
+App_plot_parameter_noise_bf_m3          % Compute experimental results
+App_plot_parameter_noise_bf_m3          % Plot Figure A.7(b)
 ```
 ### Figure A.7(c)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_parameter_lambda_bf_m3
-App_plot_parameter_lambda_bf_m3
+App_parameter_lambda_bf_m3              % Compute experimental results
+App_plot_parameter_lambda_bf_m3         % Plot Figure A.7(c)
 ```
 ### Figure A.8(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_sample_size_bl_m3
-App_plot_sample_size_bl_m3
+App_sample_size_bl_m3                   % Compute experimental results
+App_plot_sample_size_bl_m3              % Plot Figure A.8(a)
 ```
 ### Figure A.8(b)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_sample_size_bf_m3
-App_plot_sample_size_bf_m3
+App_sample_size_bf_m3                   % Compute experimental results
+App_plot_sample_size_bf_m3              % Plot Figure A.8(b)
 ```
 ### Figure A.9
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_convergence_analysis_bl_m3
-App_plot_convergence_bl_m3
+App_convergence_analysis_bl_m3          % Compute experimental results
+App_plot_convergence_bl_m3              % Plot Figure A.9
 ```
 ### Figure A.10
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_convergence_analysis_bf_m3
-App_plot_convergence_bf_m3
+App_convergence_analysis_bf_m3          % Compute experimental results
+App_plot_convergence_bf_m3              % Plot Figure A.10
 ```
 ### Table A.2
 Before processing the data, please configure the R interpreter with the following dependencies:

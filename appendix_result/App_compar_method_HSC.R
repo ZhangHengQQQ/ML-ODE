@@ -1,13 +1,14 @@
 # rm(list = ls())
 library(R.matlab)
 library(splines)
-source("./function/R_function.R")
-source("./function/Pipeline.R")
-source("./function/GRADE_function.R")
+source("../function/R_function.R")
+source("../function/Pipeline.R")
+source("../function/GRADE_function.R")
 
 
 cell_type <- "HSC"
-path <- paste0("real_data/data/RNA_ATAC_", cell_type, "_real_data.mat")
+path <- paste0("../real_data/data/RNA_ATAC_", cell_type, "_real_data.mat")
+label_path <- "../real_data/data"
 data <- readMat(path)
 time_series_data <- data[["RNA.ATAC.data.time"]]
 times <- c(2, 3, 4, 7)
@@ -33,7 +34,7 @@ for (omics_idx in 1:num_omics) {
   )
 }
 graph_SAODE  <- apply(all_graph_SAODE, MARGIN = c(1, 2), FUN = sum)
-SAODE_result <- real_data_performance(graph_SAODE, cell_type)
+SAODE_result <- real_data_performance(graph_SAODE, cell_type, label_path)
 print("===========================SAODE==========================")
 print(SAODE_result$AUC)
 
@@ -47,7 +48,7 @@ for (omics_idx in 1:num_omics) {
   all_graph_CSIEF[, , omics_idx] <- abs(sec_result$coefs)
 }
 graph_CSIEF  <- apply(all_graph_CSIEF, MARGIN = c(1, 2), FUN = mean)
-CSIEF_result <- real_data_performance(graph_CSIEF, cell_type)
+CSIEF_result <- real_data_performance(graph_CSIEF, cell_type, label_path)
 print("# ===========================CSIEF==========================")
 print(CSIEF_result$AUC)
 
@@ -59,6 +60,6 @@ for(omics_idx in 1:num_omics){
   all_graph_SCODE[, , omics_idx] <- SCODE(data_node, as.vector(times))
 }
 graph_SCODE  <- apply(all_graph_SCODE, MARGIN = c(1, 2), FUN = mean)
-SCODE_result <- real_data_performance(graph_SCODE, cell_type)
+SCODE_result <- real_data_performance(graph_SCODE, cell_type, label_path)
 print("===========================SCODE==========================")
 print(SCODE_result$AUC)
