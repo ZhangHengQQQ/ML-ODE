@@ -65,19 +65,6 @@ for iter = 1:max_iter
             break
         end
     end
-    % if mod(iter, 100)==0
-    %     RNet = zeros(1,num_nodes);
-    %     for obj_idx = 1:num_nodes
-    %         idx = 1:num_nodes; idx(obj_idx) = [];
-    %         for i = 1:num_nodes-1
-    %             RNet(obj_idx, idx(i)) = norm(B_ij{obj_idx}(:,fidx(i)), 'fro');
-    %         end
-    %     end
-    %     [ACC, F1, FPR, TPR, AUC_temp] = real_data_performance(RNet, cell_type);
-    %     disp(AUC_temp)
-    %     AUC = [AUC; cell2mat(AUC_temp)];
-    % end
-
 end
 RNet = zeros(1,num_nodes);
 for obj_idx = 1:num_nodes
@@ -86,13 +73,6 @@ for obj_idx = 1:num_nodes
         RNet(obj_idx, idx(i)) = norm(B_ij{obj_idx}(:,fidx(i)), 'fro');
     end
 end
-[ACC, F1, FPR, TPR, AUC_temp] = real_data_performance(RNet, cell_type);
-disp(AUC_temp)
-% AUC = [AUC; cell2mat(AUC_temp)];
-% disp(AUC)
-% save_path = sprintf('real_data/result/max_iter10real_data_result_nodes_%d_samples_%d_lambda_%0.1f_num_basis_%s_basis_type_%s_sub_max_iter%d.mat',...
-%     num_nodes, num_samples, lambda, str, basis_type, sub_max_iter);
-% save(save_path)
 save_path = ['real_data/result/RNA_ATAC_',cell_type, '_real_data_result_graph.mat'];
 save(save_path)
 diary off;

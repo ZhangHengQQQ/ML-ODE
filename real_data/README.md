@@ -30,7 +30,10 @@ tqdm=4.67.1
 scipy=1.15.3
 ```
 After the environment is properly set up, run the following command.
+
 The processed data will be saved in the `data/` directory.
+
+Run the following code with the current directory set to `ml-ode-code-jasa/real_data`.
 ```bash
 python pipeline.py
 ```
