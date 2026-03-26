@@ -188,7 +188,7 @@ App_plot_structure_density_bf_m3        % Plot Figure A.7(a)
 ### Figure A.7(b)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
-App_plot_parameter_noise_bf_m3          % Compute experimental results
+App_parameter_noise_bf_m3               % Compute experimental results
 App_plot_parameter_noise_bf_m3          % Plot Figure A.7(b)
 ```
 ### Figure A.7(c)

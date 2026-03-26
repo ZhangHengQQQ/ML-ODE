@@ -47,12 +47,12 @@ All generated figures will be saved in the `figure/` directory.
 plot_structure_density          % Plot Figure 1(a)
 plot_parameter_noise            % Plot Figure 1(b)
 plot_parameter_lambda           % Plot Figure 1(c)
-plot_sample_size                % Plot Figure 2(a)
-plot_modality_num               % Plot Figure 2(b)
-plot_parameter_dim              % Plot Figure 2(c)
-plot_convergence                % Plot Figure 3
-plot_fit_curv                   % Plot Figure 4
-plot_constructing_graph         % Plot Figure 5
+plot_sample_size                % Plot Figure 1(d)
+plot_modality_num               % Plot Figure 1(e)
+plot_parameter_dim              % Plot Figure 1(f)
+plot_convergence                % Plot Figure 2
+plot_fit_curv                   % Plot Figure 3
+plot_constructing_graph         % Plot Figure 4
 ```
 
 ## Rerunning the Code to Generate Experimental Results
@@ -79,41 +79,41 @@ Sequentially execute the following scripts in the MATLAB command window:
 parameter_lambda                % Compute experimental results
 plot_parameter_lambda           % Plot Figure 1(c)
 ```
-### Figure 2(a)
+### Figure 1(d)
 Sequentially execute the following scripts in the MATLAB command window:
 ```matlab
 sample_size                     % Compute experimental results
-plot_sample_size                % Plot Figure 2(a)
+plot_sample_size                % Plot Figure 1(d)
 ```
-### Figure 2(b)
+### Figure 1(e)
 Sequentially execute the following scripts in the MATLAB command window:
 ```matlab
 modality_num                    % Compute experimental results (this script may take a long time)
-plot_modality_num               % Plot Figure 2(b)
+plot_modality_num               % Plot Figure 1(e)
 ```
-### Figure 2(c)
+### Figure 1(f)
 Sequentially execute the following scripts in the MATLAB command window:
 ```matlab
 parameter_dim_with_obj_DB       % Compute experimental results (this script may take a long time)
 parameter_dim_with_obj          % Compute experimental results (this script may take a long time)
-plot_parameter_dim              % Plot Figure 2(c)
+plot_parameter_dim              % Plot Figure 1(f)
 ```
-### Figure 3
+### Figure 2
 Sequentially execute the following scripts in the MATLAB command window:
 ```matlab
 convergence_analysis            % Compute experimental results
-plot_convergence                % Plot Figure 3
+plot_convergence                % Plot Figure 2
 ```
-### Figure 4
+### Figure 3
 Execute the following script in the MATLAB command window.
 ```matlab
-plot_fit_curv                   % Plot Figure 4
+plot_fit_curv                   % Plot Figure 3
 ```
-### Figure 5
+### Figure 4
 Sequentially execute the following scripts in the MATLAB command window:
 ```matlab
 construct_GRN_HSC               % Compute experimental results
-plot_constructing_graph         % Plot Figure 5
+plot_constructing_graph         % Plot Figure 4
 ```
 
 # Reproducing Experimental Results in the Appendix

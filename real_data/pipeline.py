@@ -595,7 +595,7 @@ def build_label_from_databases(subdata_path, cell_type='HSC'):
 
 # ==============================
 
-data_path = "/home/zh/zhangheng_file/multi_timeseires_data/open-problems-multimodal"
+data_path = "open-problems-multimodal/"
 temp_path = "processed_data/"
 save_path = "data/"
 # cell_type = 'NeuP'
