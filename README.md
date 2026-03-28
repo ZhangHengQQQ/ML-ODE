@@ -15,6 +15,7 @@ The folder structure is as follows:
 ├── simulation_result               # Experimental results corresponding to simulation data
 ├── construct_GRN_HSC.m             # Construct GRN for HSC cell type
 ├── convergence_analysis.m          # Convergence analysis of the algorithm
+├── download_main_results.sh        # Download precomputed results
 ├── modality_num.m                  # Investigate the effect of the number of modalities
 ├── parameter_dim_with_obj_DB.m     # Investigate the effect of the number of basis functions
 ├── parameter_dim_with_obj.m        # Investigate the effect of the number of basis functions

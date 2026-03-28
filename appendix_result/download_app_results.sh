@@ -11,6 +11,8 @@ SR_ID="17HitP003tq37CGUWAydddi38G3ueVz71"
 
 echo "downloading app_results.zip"
 
-gdown "https://drive.google.com/uc?id=${SR_ID}" -O "download/app_results.zip"
+gdown "https://drive.google.com/uc?id=${SR_ID}" -O "app_results.zip"
 
-unzip -n download/app_results.zip -d .
+unzip -n app_results.zip -d .
+
+rm app_results.zip

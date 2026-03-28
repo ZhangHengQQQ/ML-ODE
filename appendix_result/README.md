@@ -59,6 +59,7 @@ This directory contains all experimental procedures and results presented in the
 ├── App_sample_size_bf_m3.m                     # Analyze the effect of sample size on model performance
 ├── App_sample_size_bl_m3.m                     # Analyze the effect of sample size on model performance
 ├── App_sample_size.m                           # Analyze the effect of sample size on model performance
+├── download_app_results.sh        # Download precomputed results
 └── README.md                                   # Documentation file
 
 ```
