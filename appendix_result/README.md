@@ -66,6 +66,9 @@ This directory contains all experimental procedures and results presented in the
 
 ## Directly Viewing Experimental Results
 For convenience, we provide the final results obtained from our experiments.
+
+First, please run `bash download_app_results.sh` in the current directory. (**Note:** This script depends on the `gdown` Python package; please install it via `pip install gdown`. If the script fails, you can manually download `app_results.zip` from [this Google Drive link](https://drive.google.com/drive/folders/1IjVVZAlwqhJy9Mzeeve6rO7Lqym9tvEG?usp=sharing), unzip it in the current directory.)
+
 By sequentially executing the following scripts in the MATLAB command window, the experimental results will be directly displayed.
 All generated figures will be saved in the `figure/` directory.
 ``` matlab

@@ -6,7 +6,6 @@ This directory contains all files related to real data. The folder structure is 
 ├── processed_data                          # Intermediate data generated during data processing
 ├── grn_databases                           # Multiple databases used as GRN labels
 ├── result                                  # Constructed gene regulatory networks
-├── gencode.v43.basic.annotation.gtf        # Data used when parsing mRNA or ATAC
 ├── pipeline.py                             # The specific pipeline for processing real data
 └── README.md
 ```
@@ -29,7 +28,7 @@ joblib=1.5.2
 tqdm=4.67.1
 scipy=1.15.3
 ```
-After the environment is properly set up, run the following code with the current directory set to `ml-ode-code-jasa/real_data`.
+After the environment is properly set up, run the following code with the current directory set to `real_data/`.
 ```bash
 python pipeline.py
 ```
