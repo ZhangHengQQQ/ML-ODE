@@ -237,6 +237,7 @@ igraph=2.2.1
 grplasso=0.4.7
 locfit=1.5.9.12
 ```
+Since some algorithms involve random initialization, the results may differ slightly from those reported in the manuscript. Therefore, it is recommended to run the experiments multiple times.
 
 For the row corresponding to the cell type **MasP** in Table A.2, run the following MATLAB code and R code respectively. The results will be printed in the command window.
 

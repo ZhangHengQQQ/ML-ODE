@@ -3,8 +3,8 @@
 *.asv
 *_t.m
 *.mat
-real_data/data/*
-!real_data/data/README.md
+!real_data/data/*
+# !real_data/data/README.md
 
 real_data/open-problems-multimodal/*
 !real_data/open-problems-multimodal/README.md

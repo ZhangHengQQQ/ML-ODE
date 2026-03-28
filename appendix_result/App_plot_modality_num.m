@@ -114,8 +114,8 @@ set(ax2, 'FontSize', 14, 'FontWeight','bold', ...
         'FontName','Times New Roman')
 
 exportgraphics(gcf, 'figure/App_figure_modality_num.pdf', 'ContentType', 'vector'); 
-exportgraphics(gcf, ['E:\\博士的论文及文件\\调控网络\\论文\\修改\\' ...
-    'ML-ODE_jasa-修改\\images\\App_figure_modality_num.pdf'], 'ContentType', 'vector'); 
+% exportgraphics(gcf, ['E:\\博士的论文及文件\\调控网络\\论文\\修改\\' ...
+%     'ML-ODE_jasa-修改\\images\\App_figure_modality_num.pdf'], 'ContentType', 'vector'); 
 
 
 

@@ -142,7 +142,7 @@ axS.Position = axPos;
 %% export
 uistack(axT,'top');
 exportgraphics(gcf, 'figure/App_figure_dim_node_30_fourier.pdf', 'ContentType', 'vector'); 
-exportgraphics(gcf, ['E:\\博士的论文及文件\\调控网络\\论文\\修改\\ML-ODE_jasa-修改' ...
-    '\\images\\App_figure_dim_node_30_fourier.pdf'], 'ContentType', 'vector'); 
+% exportgraphics(gcf, ['E:\\博士的论文及文件\\调控网络\\论文\\修改\\ML-ODE_jasa-修改' ...
+%     '\\images\\App_figure_dim_node_30_fourier.pdf'], 'ContentType', 'vector'); 
 
 

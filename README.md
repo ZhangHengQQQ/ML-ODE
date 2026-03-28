@@ -41,6 +41,7 @@ The folder structure is as follows:
 
 ## Directly Viewing Experimental Results
 For convenience, we provide the final results obtained from our experiments.
+请在当前文件夹下执行命令`bash download_sr.sh`(注意：该脚本依赖于pyhton包"gdown"，请事先通过`pip install gdown`安装；如通过脚本下载数据失败可自行前往https://drive.google.com/drive/folders/1IjVVZAlwqhJy9Mzeeve6rO7Lqym9tvEG?usp=sharing下载`simulation_result.zip`并解压复制到``)
 By sequentially executing the following scripts in the MATLAB command window, the experimental results will be directly displayed.
 All generated figures will be saved in the `figure/` directory.
 ``` matlab
