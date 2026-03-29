@@ -101,7 +101,7 @@ The following code requires MATLAB R2025a and the Parallel Computing Toolbox to 
 
 By following the steps below, the experimental results reported in the appendix can be reproduced individually, one by one.
 
-Run the following code with the current directory set to `ml-ode-code-jasa/appendix_result`.
+Run the following code with the current directory set to `ml-ode-code/appendix_result`.
 ### Figure A.1(a)
 Sequentially execute the following scripts in the MATLAB command window:
 ``` matlab
