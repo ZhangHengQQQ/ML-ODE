@@ -13,6 +13,6 @@ echo "downloading main_results.zip"
 
 gdown "https://drive.google.com/uc?id=${SR_ID}" -O "main_results.zip"
 
-unzip -n download/main_results.zip -d .
+unzip -n main_results.zip -d .
 
 rm main_results.zip

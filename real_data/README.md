@@ -35,3 +35,4 @@ python pipeline.py
 
 The processed data will be saved in the `data/` directory.
 
+**Note:** As the processing involves downloading gene annotation data from online resources, which may be updated over time, the results may not be exactly identical to the preprocessed data provided.
