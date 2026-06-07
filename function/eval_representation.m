@@ -1,3 +1,4 @@
+% This code is used to compute the representation of data under the basis functions
 function X = eval_representation(time_series_data, basis_type, num_basis, times)
 [num_samples, num_nodes, ~, num_M] = size(time_series_data);
 num_dim = prod(num_basis);

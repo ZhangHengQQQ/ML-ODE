@@ -1,3 +1,4 @@
+% This code is used to plot the effect of the number of basis functions on performance
 clear
 close all
 %% Set the necessary parameters

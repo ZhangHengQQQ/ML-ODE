@@ -1,4 +1,3 @@
-%%
 % This script is used to explore the effect of sample size on model performance
 %%
 clear

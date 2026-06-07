@@ -1,4 +1,3 @@
-%%
 % This script is used to explore the effect of modality number on model performance
 %%
 clear

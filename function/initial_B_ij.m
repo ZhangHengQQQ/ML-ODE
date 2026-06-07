@@ -1,3 +1,4 @@
+% This code is used to initialize B_ij
 function [fval, B_ij_hat] = initial_B_ij(X, B_0, D, lambda, obj_num_basis, num_dim, num_nodes, fidx)
 
 init_B_ij = cell(1,num_nodes);

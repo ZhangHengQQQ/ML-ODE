@@ -1,4 +1,4 @@
-% This code is used to construct GRN from real data.
+% This code is used to construct GRN from real data on the MasP cell type using single modality.
 %%
 clear
 addpath('../function')

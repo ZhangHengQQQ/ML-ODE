@@ -1,1 +1,1 @@
-This folder contains all the generated simulation data.
+During code execution, simulated data files will be saved in this folder.

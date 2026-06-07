@@ -1,4 +1,4 @@
-%%
+% This code is used to update B_j when solving the model
 function [RNet, fval_temp, B_ij, sf] = update_B_j(X, lambda, obj_idx, obj_num_basis, num_nodes, num_dim, B_ij, B, D, fidx, maxiter)
 
 X_obj = X(:, fidx(obj_idx))';

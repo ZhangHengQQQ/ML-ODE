@@ -1,4 +1,4 @@
-% This code is used to explore the effect of noise parameters $\xi$ model performance.
+% This code is used to explore the effect of noise parameters on model performance.
 clear
 addpath('../function')
 addpath('../function/fda/')

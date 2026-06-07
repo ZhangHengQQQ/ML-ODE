@@ -1,4 +1,4 @@
-%%
+% This code is the core code for solving the model
 function [RNet, fval, B_ij] = generateN(X, lambda, obj_idx, obj_num_basis, num_nodes, num_dim, B_ij, B, D, fidx)
 % B_ij = zeros(obj_num_basis, num_dim * (num_nodes - 1));
 % for i = 1:num_nodes-1

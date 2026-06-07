@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# This script is used to download precomputed results
 set -euo pipefail
 
 # check gdown

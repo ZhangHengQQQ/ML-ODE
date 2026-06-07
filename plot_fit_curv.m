@@ -1,5 +1,4 @@
 % This code is used to plot the fitted curves for the two modal data.
-%%
 clear
 close all
 addpath('function')

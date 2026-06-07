@@ -1,3 +1,4 @@
+# This code is used to calculate the performance of SAODE, CSIEF, and SCODE in constructing GRN on the MkP cell type.
 # rm(list = ls())
 library(R.matlab)
 library(splines)

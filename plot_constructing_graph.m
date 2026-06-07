@@ -1,3 +1,4 @@
+% This code is used to plot the constructed gene regulatory network
 clear
 close all
 load('real_data/result/RNA_ATAC_HSC_real_data_result_graph.mat')

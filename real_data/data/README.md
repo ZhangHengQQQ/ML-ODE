@@ -1,1 +1,1 @@
-This file is used to store the processed data.
+This folder contains the processed multi-modal single-cell data used for gene regulatory network inference. See [DATA_DICTIONARY.md](DATA_DICTIONARY.md) for a detailed description of all variables, file formats, measurement scales, and observation counts.

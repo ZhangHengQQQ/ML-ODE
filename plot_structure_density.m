@@ -1,5 +1,4 @@
 % This code is used to plot the effect of structure density parameters $\rho$ on model performance.
-%% load data
 clear
 close all
 %% Set the necessary parameters

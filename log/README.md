@@ -1,1 +1,1 @@
-This folder is used to record the logs generated during the execution of the code.
+After code execution, experimental log files will be saved in this folder.

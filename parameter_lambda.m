@@ -1,5 +1,4 @@
-%%
-% This script is used to verify the effect of the value of the parameter $\lambda$ on the performance of the model.
+% This code is used to verify the effect of the value of the parameter $\lambda$ on the performance of the model.
 clear
 addpath('function')
 addpath('function/fda/')

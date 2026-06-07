@@ -1,1 +1,1 @@
-This folder contains all the results obtained based on the simulation data.
+After code execution, experimental result files will be saved in this folder.

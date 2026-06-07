@@ -1,1 +1,1 @@
-This folder is used to store experimental results on real-world data.
+After code execution, experimental results on real data will be saved in this folder.

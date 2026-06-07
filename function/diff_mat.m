@@ -1,5 +1,4 @@
-
-%%  
+% This code is used to compute the matrix representation of the differential operator under the basis functions
 function DM = diff_mat(num_basis, basis_type)
 % Derive the matrix representation of the differential operator according to the type of basis functions
 % num_basis: number of basis functions

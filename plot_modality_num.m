@@ -1,3 +1,4 @@
+% This code is used to plot the effect of the number of modalities on performance
 clear
 close all
 %%

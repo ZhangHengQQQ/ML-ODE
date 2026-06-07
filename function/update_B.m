@@ -1,4 +1,4 @@
-%%
+% This code is used to update B when solving the model
 function [B, kkt_B] = update_B(X, B, D, B_ij, obj_num_basis, num_nodes, num_dim, fidx)
 num_samples = size(X,1);
 DD = D' * D;

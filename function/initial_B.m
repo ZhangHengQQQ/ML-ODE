@@ -1,3 +1,4 @@
+% This code is used to initialize B
 function B_0 = initial_B(X, num_basis, obj_num_basis, num_nodes, fidx)
 all_X = cell(num_nodes, 1);
 for i =1:num_nodes

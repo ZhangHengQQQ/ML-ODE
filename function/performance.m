@@ -1,3 +1,4 @@
+% This code is used to measure the performance of the network constructed by the model
 function [ACC, F1, FPR, TPR, AUC] = performance(Label, RNet)
 idx = eye(size(Label));
 Label = Label(:); RNet = abs(RNet(:)); idx = logical(idx(:));

@@ -1,5 +1,4 @@
-%%
-% This script is used to explore the effect of modality number on model performance
+% This code is used to explore the effect of modality number on model performance
 %%
 clear
 addpath('function')

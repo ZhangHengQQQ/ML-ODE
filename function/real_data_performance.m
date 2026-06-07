@@ -1,3 +1,4 @@
+% This code is used to calculate the similarity between the network constructed from real data and the reference network
 function [ACC, F1, FPR, TPR, AUC] = real_data_performance(RNet, cell_type)
 label_name = {'label_DoRothEA', 'label_KEGG', 'label_RegNetwork', 'label_TRRUST'};
 label_set = cell(1, length(label_name));
