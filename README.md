@@ -62,7 +62,7 @@ plot_constructing_graph         % Plot Figure 4
 ## Rerunning the Code to Generate Experimental Results
 The following code requires MATLAB R2025a and the Parallel Computing Toolbox to run.
 
-By following the steps below, the experimental results reported in the mian text can be reproduced individually, one by one.
+By following the steps below, the experimental results reported in the main text can be reproduced individually, one by one.
 
 Run the following code with the current directory set to `ml-ode-code`.
 ### Figure 1(a)
